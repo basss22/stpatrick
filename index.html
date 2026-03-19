@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☘ St. Patrick's Day Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Outfit:wght@400;500;600;700;800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0fdf4;--bg-warm:#fefdf4;--bg-card:#ffffff;
+  --g1:#13612b;--g2:#1e8c3a;--g3:#2dac50;--g4:#4ecb71;--g5:#9de6b5;--g6:#d8f5e5;--g7:#edfaf2;
+  --gold1:#9c6f00;--gold2:#c8960a;--gold3:#f5c518;--gold4:#ffe566;--gold5:#fff8d6;
+  --red1:#b71c1c;--red2:#e53935;
+  --pastel-pink:#ffd6e0;--pastel-blue:#d0eaff;--pastel-purple:#e8d5ff;--pastel-orange:#ffe0c2;--pastel-yellow:#fffacc;
+  --text1:#0f2416;--text2:#2b5237;--text3:#5d8a6a;--text4:#98c0a4;
+  --sh-sm:0 2px 10px rgba(20,80,40,.09),0 1px 3px rgba(0,0,0,.05);
+  --sh-md:0 6px 28px rgba(20,80,40,.12),0 2px 8px rgba(0,0,0,.06);
+  --sh-lg:0 14px 52px rgba(20,80,40,.15),0 4px 14px rgba(0,0,0,.07);
+  --sh-xl:0 24px 80px rgba(20,80,40,.18),0 6px 20px rgba(0,0,0,.08);
+  --r-sm:12px;--r-md:18px;--r-lg:26px;--r-xl:34px;
+  --f-disp:'Playfair Display',Georgia,serif;--f-ui:'Outfit',sans-serif;--f-body:'Nunito',sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:var(--f-body);background:var(--bg);}
+
+#bg-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;}
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:400;}
+#flash-overlay{position:fixed;inset:0;pointer-events:none;z-index:300;opacity:0;}
+#correct-ring{position:fixed;top:50%;left:50%;width:0;height:0;border-radius:50%;pointer-events:none;z-index:350;transform:translate(-50%,-50%);}
+
+/* TF OVERLAY */
+#tf-instant-overlay{position:fixed;inset:0;z-index:600;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s ease;}
+#tf-instant-overlay.tf-show{pointer-events:all;}
+#tf-instant-overlay.tf-correct-bg{background:radial-gradient(ellipse 120% 120% at 50% 50%,rgba(19,97,43,.92) 0%,rgba(30,140,58,.82) 55%,rgba(19,97,43,.96) 100%);}
+#tf-instant-overlay.tf-wrong-bg{background:radial-gradient(ellipse 120% 120% at 50% 50%,rgba(183,28,28,.92) 0%,rgba(229,57,53,.82) 55%,rgba(150,10,10,.96) 100%);}
+.tf-instant-inner{display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.55);transition:transform .32s cubic-bezier(.34,1.56,.64,1);}
+#tf-instant-overlay.tf-show .tf-instant-inner{transform:scale(1);}
+.tf-instant-emoji{font-size:clamp(72px,18vw,130px);line-height:1;filter:drop-shadow(0 8px 32px rgba(0,0,0,.35));}
+.tf-instant-word{font-family:var(--f-disp);font-size:clamp(32px,8vw,72px);font-weight:900;color:white;letter-spacing:6px;text-transform:uppercase;text-shadow:0 3px 24px rgba(0,0,0,.4);}
+.tf-instant-sub{font-family:var(--f-ui);font-size:clamp(13px,2.5vw,18px);font-weight:700;color:rgba(255,255,255,.82);letter-spacing:1.5px;text-shadow:0 2px 12px rgba(0,0,0,.3);}
+
+/* LIGHTBOX */
+#lightbox{position:fixed;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;background:rgba(4,18,8,.92);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);opacity:0;pointer-events:none;transition:opacity .32s ease;}
+#lightbox.lb-open{opacity:1;pointer-events:all;}
+.lb-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(900px,90vw);max-height:90vh;}
+#lb-img{max-width:100%;max-height:75vh;border-radius:16px;object-fit:contain;box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 0 1.5px rgba(255,255,255,.12);transform:scale(.92);transition:transform .36s cubic-bezier(.34,1.56,.64,1);}
+#lightbox.lb-open #lb-img{transform:scale(1);}
+.lb-counter{font-family:var(--f-ui);font-size:10px;font-weight:800;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;}
+#lb-close{position:fixed;top:18px;right:22px;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.13);backdrop-filter:blur(8px);color:white;font-size:19px;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s;box-shadow:0 2px 14px rgba(0,0,0,.3);font-family:var(--f-ui);font-weight:700;}
+#lb-close:hover{background:rgba(255,255,255,.28);transform:scale(1.1);}
+.lb-nav{position:fixed;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.13);backdrop-filter:blur(8px);color:white;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s;box-shadow:0 2px 14px rgba(0,0,0,.25);}
+.lb-nav:hover{background:rgba(255,255,255,.26);transform:translateY(-50%) scale(1.1);}
+#lb-prev{left:14px;}#lb-next{right:14px;}
+
+/* BACKGROUND */
+#scene-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 8% 12%,rgba(255,182,193,.28) 0%,transparent 55%),radial-gradient(ellipse 55% 45% at 92% 8%,rgba(173,216,255,.26) 0%,transparent 55%),radial-gradient(ellipse 75% 65% at 4% 98%,rgba(78,203,113,.22) 0%,transparent 60%),radial-gradient(ellipse 65% 55% at 96% 88%,rgba(245,197,24,.16) 0%,transparent 55%),linear-gradient(160deg,#edfaf4 0%,#fefffd 35%,#fffef4 65%,#f4fffc 100%);animation:bgPulse 12s ease-in-out infinite;}
+@keyframes bgPulse{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.04) saturate(1.1)}}
+#hills-layer{position:fixed;bottom:0;left:0;right:0;pointer-events:none;z-index:1;height:min(280px,36vh);overflow:hidden;}
+#hills-layer svg{width:100%;height:100%;display:block;}
+#gold-dust{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+.gd-particle{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,235,100,.9),rgba(200,150,10,.6));animation:gdFloat var(--gd-dur,18s) ease-in-out infinite var(--gd-del,0s);pointer-events:none;}
+@keyframes gdFloat{0%{transform:translateY(0) translateX(0) scale(1);opacity:0}10%{opacity:.55}45%{transform:translateY(-38vh) translateX(var(--gd-dx,12px)) scale(1.15)}90%{opacity:.3}100%{transform:translateY(-82vh) translateX(calc(var(--gd-dx,12px)*-1.4)) scale(.7);opacity:0}}
+#stp-banner{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(700px,85vw);opacity:0.045;pointer-events:none;z-index:1;animation:bannerFloat 10s ease-in-out infinite;filter:saturate(0.6) sepia(0.2);}
+@keyframes bannerFloat{0%,100%{transform:translate(-50%,-50%) scale(1) rotate(-1deg)}50%{transform:translate(-50%,-52%) scale(1.02) rotate(1deg)}}
+#logo-corner{position:fixed;top:14px;left:18px;z-index:60;}
+#logo-corner img{height:46px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.14));transition:transform .3s var(--spring);}
+#logo-corner img:hover{transform:scale(1.06);}
+#rainbow-bg{position:fixed;bottom:-80px;left:50%;transform:translateX(-50%);width:min(1300px,180vw);pointer-events:none;z-index:0;opacity:.22;filter:blur(1.5px) saturate(1.2);animation:rbBreath 9s ease-in-out infinite;}
+@keyframes rbBreath{0%,100%{opacity:.18;transform:translateX(-50%) scale(1)}50%{opacity:.28;transform:translateX(-50%) scale(1.06)}}
+.fc{position:fixed;pointer-events:none;z-index:2;animation:floatClover var(--dur,9s) ease-in-out infinite var(--del,0s);filter:blur(var(--fc-blur,0px)) drop-shadow(0 4px 12px rgba(20,80,40,.14));}
+.fc img{width:100%;height:100%;object-fit:contain;}
+@keyframes floatClover{0%,100%{transform:translateY(0) rotate(0deg) scale(1)}30%{transform:translateY(-18px) rotate(8deg) scale(1.04)}65%{transform:translateY(7px) rotate(-5deg) scale(.97)}}
+#deco-layer{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+.deco-item{position:absolute;bottom:-120px;animation:riseUp linear infinite;opacity:0;}
+@keyframes riseUp{0%{transform:translateY(0) rotate(0deg) scale(.8);opacity:0}6%{opacity:.2}94%{opacity:.16}100%{transform:translateY(-115vh) rotate(380deg) scale(1.1);opacity:0}}
+.coin-fall{position:absolute;top:-50px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe566,#c8960a);border:2px solid #f5c518;box-shadow:0 0 8px rgba(245,197,24,.3);animation:coinFall linear infinite;pointer-events:none;z-index:1;}
+@keyframes coinFall{0%{transform:translateY(0) rotateY(0);opacity:0}8%{opacity:.7}92%{opacity:.6}100%{transform:translateY(108vh) rotateY(720deg);opacity:0}}
+
+/* APP SHELL */
+#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;overflow:hidden;}
+.scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;visibility:hidden;pointer-events:none;}
+.scene.is-active{visibility:visible;pointer-events:all;}
+
+/* HOME */
+.lep-deco{position:absolute;bottom:0;pointer-events:none;z-index:3;animation:lepFloat 4s ease-in-out infinite;filter:drop-shadow(0 14px 36px rgba(20,80,40,.22));}
+.lep-deco-left{left:max(-20px,calc(50% - 530px));height:min(360px,40vh);transform-origin:bottom center;}
+.lep-deco-right{right:max(-20px,calc(50% - 530px));height:min(340px,38vh);transform-origin:bottom center;animation-delay:1.8s;animation-name:lepFloatR;}
+@keyframes lepFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-18px) rotate(2deg)}}
+@keyframes lepFloatR{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-14px) rotate(-2deg)}}
+#lep-jump{position:absolute;top:2%;left:calc(50% - 480px);height:min(160px,18vh);pointer-events:none;z-index:4;filter:drop-shadow(0 6px 18px rgba(20,80,40,.22));animation:jumpBounce 2.8s cubic-bezier(.36,.07,.19,.97) infinite;transform-origin:bottom center;}
+@keyframes jumpBounce{0%,100%{transform:translateY(0) scaleY(1)}30%{transform:translateY(-28px) scaleY(1.06)}55%{transform:translateY(0) scaleY(.92)}70%{transform:translateY(-10px) scaleY(1.02)}85%{transform:translateY(0) scaleY(.97)}}
+#big-shamrock{position:absolute;top:4%;right:calc(50% - 490px);height:min(140px,16vh);pointer-events:none;z-index:4;filter:drop-shadow(0 4px 14px rgba(30,140,58,.28));animation:shamSpin 14s linear infinite,shamFloat 5s ease-in-out infinite;}
+@keyframes shamSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shamFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(20deg)}}
+.home-inner{display:flex;flex-direction:column;align-items:center;position:relative;z-index:5;}
+.home-title-block{text-align:center;margin-bottom:22px;}
+.home-title-eyebrow{display:inline-flex;align-items:center;gap:12px;font-family:var(--f-ui);font-weight:700;font-size:clamp(10px,1.5vw,13px);color:var(--g3);letter-spacing:4px;text-transform:uppercase;margin-bottom:12px;}
+.home-title-eyebrow::before,.home-title-eyebrow::after{content:'';display:block;width:28px;height:1.5px;background:linear-gradient(90deg,transparent,var(--g4));}
+.home-title-eyebrow::after{background:linear-gradient(90deg,var(--g4),transparent);}
+.home-title-main{font-family:var(--f-disp);font-size:clamp(44px,8.5vw,86px);color:var(--text1);line-height:1.0;letter-spacing:-1.5px;margin-bottom:8px;}
+.home-title-main .accent{display:block;font-style:italic;background:linear-gradient(120deg,var(--g1) 0%,var(--g3) 35%,#f5c518 65%,var(--g2) 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:titleGlow 4s ease-in-out infinite,titleGrad 6s linear infinite;}
+@keyframes titleGlow{0%,100%{filter:drop-shadow(0 2px 10px rgba(45,172,80,.25))}50%{filter:drop-shadow(0 2px 22px rgba(45,172,80,.6))}}
+@keyframes titleGrad{0%{background-position:0%}100%{background-position:200%}}
+.home-title-sub{font-family:var(--f-ui);font-size:clamp(12px,1.7vw,15px);font-weight:500;color:var(--text3);letter-spacing:.5px;}
+.celtic-divider{display:flex;align-items:center;gap:14px;margin:0 auto 26px;width:min(380px,86vw);}
+.celtic-divider-line{flex:1;height:1.5px;background:linear-gradient(90deg,transparent,rgba(78,203,113,.6),transparent);}
+.celtic-icon{color:var(--g4);animation:celtSpin 15s linear infinite;}
+@keyframes celtSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.mode-row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:960px;}
+.mode-card{width:min(200px,42vw);padding:24px 14px 22px;border-radius:var(--r-lg);cursor:pointer;position:relative;overflow:hidden;text-align:center;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid rgba(216,245,229,.85);box-shadow:var(--sh-md),0 1px 0 rgba(255,255,255,.9) inset;transition:transform .32s var(--spring),box-shadow .28s ease,border-color .28s ease;--gx:50%;--gy:50%;}
+.mode-card:hover{transform:translateY(-9px) scale(1.02);box-shadow:var(--sh-lg),0 1px 0 rgba(255,255,255,.9) inset;border-color:var(--g5);background:rgba(255,255,255,.96);}
+.mode-card.gold-card{border-color:rgba(245,197,24,.28);background:rgba(255,253,240,.88);}
+.mode-card.gold-card:hover{border-color:rgba(245,197,24,.52);box-shadow:0 16px 52px rgba(200,150,10,.18),0 4px 14px rgba(0,0,0,.07),0 1px 0 rgba(255,255,255,.9) inset;background:rgba(255,253,240,.96);}
+.mode-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:var(--r-lg) var(--r-lg) 0 0;background:linear-gradient(90deg,#2dac50,#f5c518,#4ecb71,#ff8c8c,#2dac50,#ffe566,#b388ff,#2dac50);background-size:320%;animation:stripe 2.6s linear infinite;}
+.mode-card.gold-card::before{background:linear-gradient(90deg,var(--gold2),var(--gold3),#ff9966,var(--gold4),#ffb3e6,var(--gold3),var(--gold2));background-size:320%;}
+@keyframes stripe{0%{background-position:0%}100%{background-position:320%}}
+.mode-card::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--gx) var(--gy),rgba(78,203,113,.1) 0%,transparent 58%);opacity:0;transition:opacity .3s;pointer-events:none;}
+.mode-card:hover::after{opacity:1;}
+.mode-card.gold-card::after{background:radial-gradient(circle at var(--gx) var(--gy),rgba(245,197,24,.12) 0%,transparent 58%);}
+.mc-icon-wrap{width:68px;height:68px;border-radius:50%;background:linear-gradient(145deg,#f5fff9,#d8f5e5);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 6px 20px rgba(78,203,113,.22),0 2px 6px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.8);border:1.5px solid rgba(78,203,113,.18);transition:transform .35s var(--spring),background .3s,box-shadow .3s;}
+.mode-card:hover .mc-icon-wrap{transform:scale(1.18) rotate(-8deg);}
+.gold-card .mc-icon-wrap{background:linear-gradient(145deg,#fffef5,#fff8d6);box-shadow:0 6px 20px rgba(245,197,24,.24),0 2px 6px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.9);border-color:rgba(245,197,24,.22);}
+.mc-title{font-family:var(--f-disp);font-size:clamp(15px,2.6vw,20px);font-weight:700;color:var(--text1);margin-bottom:4px;}
+.mc-sub{font-family:var(--f-ui);font-size:10px;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:2.5px;}
+.mc-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:13px;padding:8px 18px;border-radius:50px;font-family:var(--f-ui);font-size:12px;font-weight:800;letter-spacing:.3px;background:linear-gradient(135deg,var(--g2),var(--g3));color:white;box-shadow:0 4px 14px rgba(30,140,58,.28);transition:background .2s,box-shadow .2s,transform .2s;}
+.gold-card .mc-btn{background:linear-gradient(135deg,var(--gold2),var(--gold3));color:var(--text1);box-shadow:0 4px 14px rgba(200,150,10,.28);}
+
+/* QUIZ */
+.quiz-topbar{display:flex;align-items:center;justify-content:space-between;width:min(660px,96vw);margin-bottom:16px;}
+.back-btn{display:flex;align-items:center;gap:6px;font-family:var(--f-ui);font-size:13px;font-weight:700;padding:8px 18px;border-radius:50px;background:white;color:var(--text2);border:1.5px solid var(--g6);cursor:pointer;box-shadow:var(--sh-sm);transition:all .22s;}
+.back-btn:hover{background:var(--g7);border-color:var(--g5);transform:translateY(-2px);box-shadow:var(--sh-md);}
+.ring-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+.ring-lbl{position:absolute;font-family:var(--f-ui);font-size:15px;font-weight:800;color:var(--text1);text-align:center;line-height:1;user-select:none;pointer-events:none;}
+.ring-lbl small{display:block;font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-top:2px;}
+.score-pill{font-family:var(--f-ui);font-size:17px;font-weight:800;padding:8px 20px;border-radius:50px;background:linear-gradient(135deg,var(--gold2),var(--gold3));color:var(--text1);box-shadow:0 4px 18px rgba(200,150,10,.32);min-width:88px;text-align:center;transition:transform .15s;}
+.score-pill.bump{animation:scoreBump .4s var(--spring)}
+@keyframes scoreBump{0%,100%{transform:scale(1)}40%{transform:scale(1.22)}}
+.quiz-card{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-radius:var(--r-lg);padding:34px 36px 30px;width:min(660px,96vw);position:relative;border:1.5px solid rgba(216,245,229,.9);box-shadow:var(--sh-lg),0 1px 0 rgba(255,255,255,.95) inset;overflow:hidden;}
+.quiz-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;border-radius:var(--r-lg) var(--r-lg) 0 0;background:linear-gradient(90deg,#2dac50,#f5c518,#ff8c8c,#4ecb71,#b388ff,#ffe566,#2dac50);background-size:300%;animation:stripe 2.2s linear infinite;}
+.card-corner{position:absolute;opacity:.18;pointer-events:none;}
+.card-corner.tl{top:14px;left:14px}.card-corner.tr{top:14px;right:14px;transform:scaleX(-1)}
+.section-tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-ui);font-size:9px;font-weight:900;color:var(--g2);text-transform:uppercase;letter-spacing:2.5px;margin-bottom:10px;}
+.q-progress-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.q-num-badge{font-family:var(--f-ui);font-size:13px;font-weight:600;color:var(--text3);}
+.q-progress-bar{flex:1;height:6px;border-radius:3px;background:var(--g6);margin:0 12px;overflow:hidden;}
+.q-progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#2dac50,#f5c518,#4ecb71);background-size:200%;animation:stripe 2s linear infinite;transition:width .55s ease;}
+.q-text{font-family:var(--f-disp);font-size:clamp(17px,3.2vw,23px);color:var(--text1);font-weight:700;line-height:1.6;text-align:center;margin-bottom:28px;min-height:72px;white-space:pre-line;}
+.q-text.is-riddle{font-style:italic;color:var(--gold1);background:linear-gradient(135deg,var(--gold1),var(--g1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.85;}
+.self-judge-prompt{font-family:var(--f-ui);font-size:11px;font-weight:800;color:var(--text4);text-align:center;text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;}
+.judge-row{display:flex;gap:14px;justify-content:center;margin-bottom:4px;}
+.judge-btn{flex:1;max-width:240px;padding:15px 18px;border-radius:16px;border:none;cursor:pointer;font-family:var(--f-ui);font-size:16px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:9px;position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s;}
+.judge-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent);border-radius:inherit;pointer-events:none;}
+.judge-btn:hover{transform:translateY(-3px) scale(1.02);}
+.judge-btn.correct{background:linear-gradient(145deg,#1a8a38,#2dce65);color:white;box-shadow:0 8px 26px rgba(30,140,58,.32);}
+.judge-btn.incorrect{background:linear-gradient(145deg,#b71c1c,#ef5350);color:white;box-shadow:0 8px 26px rgba(183,28,28,.28);}
+.judge-btn.tf-true{background:linear-gradient(145deg,#1565c0,#1e88e5);color:white;box-shadow:0 8px 26px rgba(21,101,192,.32);}
+.judge-btn.tf-false{background:linear-gradient(145deg,#6a1b9a,#ab47bc);color:white;box-shadow:0 8px 26px rgba(106,27,154,.28);}
+.judge-btn-icon{font-size:20px;line-height:1;}
+.answer-panel{display:none;margin-top:20px;padding:18px 22px;border-radius:16px;background:linear-gradient(135deg,var(--g7),var(--pastel-yellow));border:1.5px solid var(--g6);text-align:center;}
+.answer-panel.show{display:block;}
+.answer-panel-label{font-family:var(--f-ui);font-size:9px;font-weight:900;color:var(--text4);text-transform:uppercase;letter-spacing:3.5px;margin-bottom:8px;}
+.answer-panel-text{font-family:var(--f-disp);font-size:clamp(16px,2.8vw,21px);color:var(--g1);font-weight:700;margin-bottom:5px;}
+.answer-panel-fact{font-size:12.5px;font-weight:600;color:var(--text2);line-height:1.55;}
+.answer-panel.tf-correct{background:linear-gradient(135deg,rgba(220,252,231,.8),rgba(208,240,255,.5));border-color:var(--g5);}
+.answer-panel.tf-wrong{background:linear-gradient(135deg,rgba(255,220,220,.7),rgba(255,230,255,.5));border-color:rgba(229,57,53,.3);}
+.tf-result-tag{display:inline-block;padding:3px 14px;border-radius:50px;font-family:var(--f-ui);font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.tf-result-tag.right{background:var(--g4);color:white;}
+.tf-result-tag.wrong{background:#ef5350;color:white;}
+.next-btn{display:none;margin:16px auto 0;font-family:var(--f-ui);font-size:16px;font-weight:800;padding:12px 40px;border-radius:50px;background:linear-gradient(135deg,var(--gold2),var(--gold3),#ff9966);background-size:200%;animation:stripe 2.5s linear infinite;color:var(--text1);border:none;cursor:pointer;box-shadow:0 6px 24px rgba(200,150,10,.36);transition:transform .18s,box-shadow .18s;}
+.next-btn:hover{transform:translateY(-3px) scale(1.04);}
+.next-btn.show{display:block;}
+.quiz-card-feedback{position:absolute;inset:0;border-radius:var(--r-lg);pointer-events:none;opacity:0;transition:opacity .3s;}
+.quiz-card-feedback.correct-glow{background:rgba(78,203,113,.07);box-shadow:0 0 0 3px rgba(78,203,113,.3) inset;}
+.quiz-card-feedback.wrong-glow{background:rgba(229,57,53,.05);box-shadow:0 0 0 3px rgba(229,57,53,.22) inset;}
+
+/* RESULT SCREEN — compact, fits on screen */
+.result-card{background:var(--bg-card);border-radius:var(--r-xl);padding:20px 28px 18px;width:min(520px,96vw);max-height:96vh;overflow-y:auto;position:relative;border:1.5px solid var(--g6);box-shadow:var(--sh-xl);text-align:center;overflow-x:hidden;}
+.result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;border-radius:var(--r-xl) var(--r-xl) 0 0;background:linear-gradient(90deg,#2dac50,#f5c518,#ff8c8c,#4ecb71,#b388ff,#ffe566,#2dac50);background-size:300%;animation:stripe 2s linear infinite;}
+.result-badge{margin-bottom:6px;}
+.result-title{font-family:var(--f-disp);font-size:clamp(16px,3.5vw,24px);font-weight:700;color:var(--text1);margin-bottom:4px;line-height:1.2;}
+.result-num{font-family:var(--f-disp);font-size:clamp(48px,10vw,72px);line-height:1;margin-bottom:0px;display:block;font-weight:900;background:linear-gradient(140deg,var(--g1) 0%,var(--g3) 50%,var(--gold2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.result-num-label{font-family:var(--f-ui);font-size:12px;font-weight:600;color:var(--text3);margin-bottom:8px;}
+.result-stars{display:flex;justify-content:center;gap:6px;margin-bottom:8px;}
+.r-star{display:inline-block;}
+.result-msg{font-family:var(--f-body);font-size:13px;font-weight:700;color:var(--text2);line-height:1.5;max-width:340px;margin:0 auto 12px;}
+.result-history{text-align:left;margin-bottom:14px;border-radius:14px;overflow:hidden;border:1.5px solid rgba(216,245,229,.8);box-shadow:var(--sh-sm);}
+.result-history-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:linear-gradient(90deg,var(--g7),rgba(237,250,242,.5));border-bottom:1px solid rgba(216,245,229,.9);}
+.rh-label{font-family:var(--f-ui);font-size:9px;font-weight:900;color:var(--g2);text-transform:uppercase;letter-spacing:2.5px;}
+.rh-tally{display:flex;gap:8px;}
+.rh-tally-pill{font-family:var(--f-ui);font-size:9px;font-weight:800;padding:2px 8px;border-radius:50px;letter-spacing:.5px;}
+.rh-tally-pill.correct{background:rgba(78,203,113,.18);color:var(--g1);}
+.rh-tally-pill.wrong{background:rgba(229,57,53,.12);color:#b71c1c;}
+.result-history-row{display:flex;align-items:flex-start;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(216,245,229,.5);}
+.result-history-row:last-child{border-bottom:none;}
+.result-history-row.row-correct{background:rgba(220,252,231,.35);}
+.result-history-row.row-wrong{background:rgba(255,235,235,.4);}
+.rh-icon{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;margin-top:1px;}
+.rh-icon.ic{background:linear-gradient(135deg,#1e8c3a,#2dce65);color:white;}
+.rh-icon.iw{background:linear-gradient(135deg,#b71c1c,#ef5350);color:white;}
+.rh-body{flex:1;}
+.rh-qnum{font-family:var(--f-ui);font-size:8px;font-weight:900;color:var(--text4);text-transform:uppercase;letter-spacing:2px;margin-bottom:1px;}
+.rh-qtxt{font-family:var(--f-body);font-size:11px;font-weight:600;color:var(--text2);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;}
+.rh-answer{font-family:var(--f-ui);font-size:9.5px;font-weight:700;color:var(--text3);margin-top:1px;}
+.rh-answer span{font-weight:800;}
+.rh-answer.ac span{color:var(--g2);}
+.rh-answer.aw span{color:#b71c1c;}
+/* Result actions always visible at the bottom */
+.result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding-top:4px;position:sticky;bottom:0;background:white;padding:10px 0 2px;z-index:2;}
+.btn-again{font-family:var(--f-ui);font-size:15px;font-weight:800;padding:10px 30px;border-radius:50px;background:linear-gradient(135deg,var(--gold2),var(--gold3),#ff9966);background-size:200%;animation:stripe 2.5s linear infinite;color:var(--text1);border:none;cursor:pointer;box-shadow:0 6px 22px rgba(200,150,10,.38);transition:transform .18s,box-shadow .18s;}
+.btn-again:hover{transform:translateY(-3px) scale(1.04);}
+.btn-home-r{font-family:var(--f-ui);font-size:12px;font-weight:700;padding:10px 20px;border-radius:50px;background:white;color:var(--text2);border:1.5px solid var(--g6);cursor:pointer;box-shadow:var(--sh-sm);transition:all .2s;}
+.btn-home-r:hover{background:var(--g7);transform:translateY(-2px);}
+
+.point-pop{position:fixed;font-family:var(--f-disp);font-size:36px;font-weight:900;pointer-events:none;z-index:360;animation:pointPop 1.1s ease-out forwards;}
+@keyframes pointPop{0%{transform:translateY(0) scale(1.2);opacity:1}100%{transform:translateY(-80px) scale(.8);opacity:0}}
+.celebrate-item{position:fixed;pointer-events:none;z-index:360;font-size:22px;animation:celebFloat 1.4s ease-out forwards;}
+@keyframes celebFloat{0%{transform:translateY(0) scale(0) rotate(-20deg);opacity:0}20%{opacity:1;transform:translateY(-10px) scale(1.2) rotate(8deg)}100%{transform:translateY(-100px) scale(.6) rotate(-15deg);opacity:0}}
+
+/* INFO SECTIONS */
+#scene-home{overflow-y:auto;}
+.logo-hide{opacity:0!important;pointer-events:none!important;transition:opacity .25s!important;}
+#scene-patrick,#scene-green,#scene-leprechaun,#scene-twister{overflow:hidden;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;}
+.fs-topbar{flex-shrink:0;display:flex;align-items:center;height:48px;padding:0 20px;background:rgba(255,255,255,.97);backdrop-filter:blur(18px);border-bottom:2px solid rgba(78,203,113,.28);box-shadow:0 3px 18px rgba(20,80,40,.1);position:relative;z-index:30;}
+.fs-topbar::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:linear-gradient(90deg,#2dac50,#f5c518,#ff8c8c,#4ecb71,#ffe566,#2dac50);background-size:300%;animation:stripe 2.5s linear infinite;}
+.fs-topbar-title{flex:1;text-align:center;font-family:var(--f-disp);font-size:clamp(14px,2vw,18px);font-weight:700;color:var(--text1);}
+.fs-topbar-right{width:100px;flex-shrink:0;display:flex;justify-content:flex-end;}
+/* Next section button in topbar */
+.btn-next-section{display:flex;align-items:center;gap:5px;font-family:var(--f-ui);font-size:12px;font-weight:700;padding:6px 14px;border-radius:50px;background:linear-gradient(135deg,var(--g2),var(--g3));color:white;border:none;cursor:pointer;box-shadow:0 3px 12px rgba(30,140,58,.3);transition:all .22s;white-space:nowrap;}
+.btn-next-section:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(30,140,58,.42);}
+.btn-next-section svg{flex-shrink:0;}
+.fs-body{display:flex;flex-direction:column;overflow:hidden;position:relative;}
+#scene-twister .fs-body{align-items:center;justify-content:center;}
+#scene-patrick .fs-body{background:radial-gradient(ellipse 70% 55% at 0% 0%,rgba(245,197,24,.26) 0%,transparent 52%),radial-gradient(ellipse 65% 50% at 100% 0%,rgba(45,172,80,.18) 0%,transparent 52%),linear-gradient(158deg,#fffce8 0%,#f9f4d8 28%,#edfaf2 62%,#f5fff7 100%);}
+#scene-green .fs-body{background:radial-gradient(ellipse 70% 55% at 0% 0%,rgba(45,172,80,.30) 0%,transparent 52%),radial-gradient(ellipse 60% 50% at 100% 0%,rgba(157,230,181,.35) 0%,transparent 52%),linear-gradient(155deg,#e6f9ee 0%,#cdf5dd 22%,#edfaf2 58%,#d8f8e8 100%);}
+#scene-leprechaun .fs-body{background:radial-gradient(ellipse 70% 55% at 0% 0%,rgba(245,197,24,.30) 0%,transparent 52%),radial-gradient(ellipse 60% 45% at 100% 0%,rgba(255,165,0,.20) 0%,transparent 50%),linear-gradient(152deg,#fffce0 0%,#fff8c0 22%,#edfaf2 55%,#fff9d0 88%,#fffff0 100%);}
+#scene-twister .fs-body{background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(78,203,113,.32) 0%,transparent 55%),linear-gradient(160deg,#e4f9ec 0%,#ccf0db 25%,#f2ffe8 58%,#fff9cc 85%,#fffdf0 100%);}
+.fs-body::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle,rgba(45,172,80,.045) 1px,transparent 1px);background-size:26px 26px;}
+.fs-sham-bg{position:absolute;pointer-events:none;opacity:var(--op,.07);z-index:0;animation:floatClover var(--dur,13s) ease-in-out infinite var(--del,0s);}
+.fs-hl{flex-shrink:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:relative;z-index:2;gap:14px;}
+.fs-hl::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:0 3px 3px 0;}
+#scene-patrick .fs-hl{background:linear-gradient(90deg,rgba(245,197,24,.12),rgba(255,255,255,.45),rgba(255,255,255,.1));}
+#scene-patrick .fs-hl::before{background:linear-gradient(180deg,#c8960a,#f5c518,#c8960a);}
+#scene-green .fs-hl{background:linear-gradient(90deg,rgba(78,203,113,.15),rgba(255,255,255,.45),rgba(255,255,255,.1));}
+#scene-green .fs-hl::before{background:linear-gradient(180deg,#1e8c3a,#4ecb71,#1e8c3a);}
+#scene-leprechaun .fs-hl{background:linear-gradient(90deg,rgba(245,197,24,.18),rgba(255,255,255,.45),rgba(255,255,255,.1));}
+#scene-leprechaun .fs-hl::before{background:linear-gradient(180deg,#c8960a,#ffe566,#c8960a);}
+.fs-hl-left{display:flex;flex-direction:column;justify-content:center;gap:1px;flex-shrink:0;}
+.fs-hl-ey{font-family:var(--f-ui);font-size:7px;font-weight:900;letter-spacing:3px;text-transform:uppercase;opacity:.62;}
+#scene-patrick .fs-hl-ey{color:var(--gold1);}#scene-green .fs-hl-ey{color:var(--g2);}#scene-leprechaun .fs-hl-ey{color:var(--gold1);}
+.fs-h1{font-family:var(--f-disp);font-size:clamp(17px,2.4vw,26px);font-weight:900;line-height:1;letter-spacing:-.3px;color:var(--text1);}
+.fs-h1 em{font-style:italic;}
+.fs-hl-q{font-family:var(--f-disp);font-size:clamp(8px,.9vw,11px);font-style:italic;line-height:1.35;text-align:right;max-width:min(300px,30%);flex-shrink:1;padding-left:10px;border-left:2px solid;}
+#scene-patrick .fs-hl-q{border-color:rgba(200,150,10,.5);color:var(--gold1);}
+#scene-green .fs-hl-q{border-color:rgba(30,140,58,.5);color:var(--g2);}
+#scene-leprechaun .fs-hl-q{border-color:rgba(200,150,10,.55);color:var(--gold1);}
+
+/* ── GALLERY GRID — all images visible without scrolling ── */
+.fs-grid{
+  flex:1;
+  display:grid;
+  gap:8px;
+  padding:8px 16px;
+  position:relative;
+  z-index:1;
+  min-height:0;
+  overflow:hidden;
+}
+/* Saint Patrick: 3 cols × 2 rows */
+.fsg-sp{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);}
+/* Why Green: 2 cols × 2 rows */
+.fsg-gr{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);}
+/* Leprechauns: 2 cols × 2 rows */
+.fsg-lp{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);}
+
+/* GALLERY CELLS */
+.fc-cell{
+  position:relative;overflow:hidden;border-radius:12px;
+  background:#e8f5ee;
+  border:2px solid rgba(255,255,255,.6);
+  box-shadow:0 6px 24px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .3s var(--spring),box-shadow .25s ease,border-color .2s;
+  cursor:pointer;
+  min-height:0;
+  /* Critical: give each cell a defined height via grid rows above */
+}
+.fc-cell:hover{
+  transform:translateY(-4px) scale(1.02);z-index:4;
+  border-color:rgba(255,255,255,.9);
+  box-shadow:0 16px 48px rgba(0,0,0,.26),0 4px 12px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.7);
+}
+/* Left accent strip */
+.fc-cell::before{content:'';position:absolute;top:6px;left:0;bottom:6px;width:3px;z-index:3;pointer-events:none;border-radius:0 2px 2px 0;}
+#scene-patrick .fc-cell::before{background:linear-gradient(180deg,#c8960a,#f5c518,#4ecb71);}
+#scene-green .fc-cell::before{background:linear-gradient(180deg,#1e8c3a,#4ecb71,#9de6b5);}
+#scene-leprechaun .fc-cell::before{background:linear-gradient(180deg,#c8960a,#f5c518,#ff9966);}
+
+/* Image fills cell completely — use width/height 100% NOT position:absolute so it respects the cell */
+.fc-cell img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .5s ease;
+}
+.fc-cell:hover img{transform:scale(1.06);}
+
+/* PNG cells: contain + light bg */
+.fc-cell.c-png img{object-fit:contain;padding:10px;}
+.fc-cell.c-png:hover img{transform:scale(1.1);}
+#scene-patrick .fc-cell.c-png{background:linear-gradient(145deg,rgba(254,250,232,.9),rgba(250,242,216,.85));}
+#scene-green .fc-cell.c-png{background:linear-gradient(145deg,rgba(237,249,242,.9),rgba(216,245,227,.85));}
+#scene-leprechaun .fc-cell.c-png{background:linear-gradient(145deg,rgba(255,249,216,.9),rgba(255,243,176,.85));}
+
+/* Exhibit number badge */
+.fc-exhibit-num{
+  position:absolute;top:7px;left:10px;z-index:5;
+  font-family:var(--f-ui);font-size:8px;font-weight:900;letter-spacing:1px;
+  text-transform:uppercase;color:white;
+  background:rgba(0,0,0,.44);backdrop-filter:blur(4px);
+  padding:2px 6px;border-radius:5px;
+  border:1px solid rgba(255,255,255,.22);
+  pointer-events:none;
+}
+/* Zoom hint icon */
+.fc-zoom-hint{
+  position:absolute;bottom:7px;right:8px;z-index:5;
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(0,0,0,.38);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;opacity:0;transition:opacity .2s;
+  font-size:11px;color:white;
+  border:1px solid rgba(255,255,255,.2);
+}
+.fc-cell:hover .fc-zoom-hint{opacity:1;}
+
+/* STATS BAR */
+.fs-stats{flex-shrink:0;display:flex;overflow:hidden;margin:6px 16px 8px;border-radius:11px;min-height:44px;box-shadow:0 4px 18px rgba(0,0,0,.16);position:relative;z-index:2;}
+#scene-patrick .fs-stats{background:linear-gradient(90deg,#0a3d18 0%,#14622a 45%,#1e8c3a 100%);}
+#scene-green .fs-stats{background:linear-gradient(90deg,#0e5c22 0%,#1a8232 45%,#2daa4c 100%);}
+#scene-leprechaun .fs-stats{background:linear-gradient(90deg,#6b4600 0%,#a06a00 45%,#c89000 100%);}
+.fs-si{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;padding:0 4px;}
+.fs-si::after{content:'';position:absolute;right:0;top:18%;bottom:18%;width:1px;background:rgba(255,255,255,.14);}
+.fs-si:last-child::after{display:none;}
+.fs-si-n{font-family:var(--f-disp);font-size:clamp(13px,1.7vw,19px);font-weight:900;line-height:1;}
+.fs-si-info{display:flex;flex-direction:column;}
+.fs-si-l{font-family:var(--f-ui);font-size:6px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;}
+.fs-si-d{font-family:var(--f-ui);font-size:6.5px;font-weight:600;}
+#scene-patrick .fs-si,#scene-green .fs-si{color:white;}
+#scene-patrick .fs-si-l{color:rgba(255,255,255,.72);}#scene-patrick .fs-si-d{color:rgba(255,255,255,.55);}
+#scene-green .fs-si-l{color:rgba(255,255,255,.72);}#scene-green .fs-si-d{color:rgba(255,255,255,.55);}
+#scene-leprechaun .fs-si-n{color:#3d2800;}#scene-leprechaun .fs-si-l{color:rgba(60,40,0,.72);}#scene-leprechaun .fs-si-d{color:rgba(60,40,0,.52);}
+
+/* TONGUE TWISTER */
+.fs-tw-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(780px,94vw);padding:18px 90px 20px;text-align:center;}
+.fs-tw-bg{position:absolute;pointer-events:none;opacity:.09;animation:floatClover var(--tb,14s) ease-in-out infinite var(--td,0s);}
+.fs-tw-coin{position:absolute;pointer-events:none;width:var(--csz,16px);height:var(--csz,16px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe566,#c8960a);animation:coinFall linear infinite var(--cdur,12s) var(--cdel,0s);opacity:0;}
+.fs-tw-rainbow{width:90%;max-width:480px;height:7px;border-radius:50px;margin-bottom:12px;background:linear-gradient(90deg,#ff6b6b,#ff9f43,#f5c518,#26de81,#45aaf2,#a55eea);animation:rbBreath 3.5s ease-in-out infinite;}
+.fs-tw-ey{font-family:var(--f-ui);font-size:9px;font-weight:900;color:var(--g2);letter-spacing:5px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.fs-tw-ey::before,.fs-tw-ey::after{content:'';display:block;width:40px;height:1px;background:linear-gradient(90deg,transparent,rgba(45,172,80,.45));}
+.fs-tw-ey::after{background:linear-gradient(90deg,rgba(45,172,80,.45),transparent);}
+.fs-tw-txt{font-family:'Playfair Display',Georgia,serif;font-size:clamp(28px,5vw,56px);font-weight:900;font-style:italic;line-height:1.26;background:linear-gradient(118deg,#0d4a1c 0%,#1e8c3a 30%,#2dac50 50%,#9c6f00 72%,#1e8c3a 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:titleGrad 5s linear infinite;margin-bottom:14px;}
+.fs-tw-wds{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.fs-tw-w{font-family:'Playfair Display',Georgia,serif;font-size:clamp(12px,1.6vw,17px);font-weight:700;font-style:italic;padding:5px 14px;border-radius:50px;cursor:default;transition:transform .24s var(--spring),box-shadow .2s;background:rgba(255,255,255,.9);border:2px solid rgba(78,203,113,.3);color:var(--g1);box-shadow:0 3px 14px rgba(78,203,113,.18);}
+.fs-tw-w:hover{transform:translateY(-8px) scale(1.12);box-shadow:0 14px 30px rgba(78,203,113,.36);}
+.fs-tw-w.gw{background:linear-gradient(135deg,rgba(255,252,205,.96),rgba(255,224,60,.88));border-color:rgba(245,197,24,.45);color:var(--gold1);}
+.fs-tw-lft{position:absolute;left:-14px;top:50%;transform:translateY(-54%);height:min(190px,22vw);width:auto;filter:drop-shadow(0 12px 28px rgba(20,80,40,.22));animation:floatClover 9s ease-in-out infinite;pointer-events:none;}
+.fs-tw-rgt{position:absolute;right:-14px;top:50%;transform:translateY(-50%);height:min(175px,21vw);width:auto;filter:drop-shadow(0 12px 28px rgba(20,80,40,.22));animation:jumpBounce 2.8s cubic-bezier(.36,.07,.19,.97) infinite;pointer-events:none;}
+.fs-tw-imgs{display:flex;justify-content:center;gap:16px;}
+.fs-tw-ib{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;max-width:80px;}
+.fs-tw-ib img{height:min(52px,8.5vw);width:auto;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(20,80,40,.18));transition:transform .35s var(--spring);}
+.fs-tw-ib img:hover{transform:scale(1.24) rotate(-7deg);}
+.fs-tw-ib span{font-family:var(--f-ui);font-size:7px;font-weight:900;color:var(--text3);text-transform:uppercase;letter-spacing:1.8px;}
+
+/* Fullscreen button */
+#btn-fullscreen{position:fixed;bottom:16px;right:16px;z-index:80;width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--g2),var(--g3));color:white;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(30,140,58,.38);transition:transform .22s var(--spring),box-shadow .2s,opacity .2s;opacity:.72;}
+#btn-fullscreen:hover{transform:scale(1.14);box-shadow:0 8px 26px rgba(30,140,58,.52);opacity:1;}
+#btn-fullscreen svg{pointer-events:none;}
+
+/* Loading shimmer on cells */
+.fc-cell::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.28) 50%,rgba(255,255,255,0) 70%);background-size:200% 100%;animation:shimmerLoad 1.6s linear infinite;pointer-events:none;z-index:2;opacity:0;transition:opacity .3s;}
+.fc-cell.loading::after{opacity:1;}
+@keyframes shimmerLoad{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+@media(max-width:760px){
+  .fsg-sp{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);}
+  .fsg-gr,.fsg-lp{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);}
+  .fs-hl-q{display:none;}
+  .fs-tw-lft,.fs-tw-rgt{display:none;}
+  .fs-tw-stage{padding:14px 12px;}
+}
+@media(max-width:680px){.lep-deco-left,.lep-deco-right,.fc{display:none;}#lep-jump,#big-shamrock{display:none;}}
+@media(max-width:560px){.judge-btn{font-size:14px;padding:12px 12px;}.quiz-card{padding:20px 16px 18px;}.result-card{padding:16px 14px 14px;}.mode-card{width:min(200px,44vw);}#logo-corner img{height:36px;}.btn-next-section span{display:none;}}
+@media(max-width:380px){.judge-row{flex-direction:column;}.judge-btn{max-width:100%;}}
+</style>
+</head>
+<body>
+
+<div id="logo-corner"><img src="https://praxisbarrancabermeja.edu.co/wp-content/uploads/2025/02/logo-praxis.png" alt="Praxis Barrancabermeja"></div>
+<img src="https://myenglishmoment.es/wp-content/uploads/2020/03/D%C3%ADa-de-San-Patricio-1-640x423.png" id="stp-banner" alt="" aria-hidden="true">
+<div id="scene-bg"></div>
+
+<div id="hills-layer" aria-hidden="true">
+  <svg viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="hillBlur1"><feGaussianBlur stdDeviation="4"/></filter>
+      <filter id="hillBlur2"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <linearGradient id="hillGrad1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(78,203,113,.18)"/><stop offset="100%" stop-color="rgba(45,172,80,.06)"/></linearGradient>
+      <linearGradient id="hillGrad2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(30,140,58,.22)"/><stop offset="100%" stop-color="rgba(19,97,43,.08)"/></linearGradient>
+      <linearGradient id="hillGrad3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(157,230,181,.28)"/><stop offset="100%" stop-color="rgba(78,203,113,.1)"/></linearGradient>
+    </defs>
+    <path filter="url(#hillBlur1)" d="M-40 280 Q80 120 240 160 Q360 195 480 140 Q600 88 740 130 Q880 168 1000 118 Q1120 70 1260 105 Q1380 135 1480 100 L1480 280Z" fill="url(#hillGrad3)" opacity=".55"/>
+    <path filter="url(#hillBlur2)" d="M-40 280 Q60 155 200 180 Q340 205 460 158 Q580 112 700 148 Q840 185 960 152 Q1080 118 1200 145 Q1320 168 1480 138 L1480 280Z" fill="url(#hillGrad1)" opacity=".72"/>
+    <path d="M-40 280 Q40 195 160 210 Q280 225 400 188 Q520 152 640 178 Q760 202 880 175 Q1000 148 1120 170 Q1240 190 1360 162 Q1420 150 1480 165 L1480 280Z" fill="url(#hillGrad2)" opacity=".80"/>
+  </svg>
+</div>
+
+<div id="gold-dust" aria-hidden="true"></div>
+<img src="https://cdn.creazilla.com/cliparts/7813537/rainbow-clipart-lg.png" id="rainbow-bg" alt="" aria-hidden="true">
+
+<div class="fc" style="top:7%;left:2.5%;width:72px;--dur:8s;--del:0s;--fc-blur:0.5px;"><img src="https://images.vexels.com/media/users/3/213252/isolated/preview/ff6e5e5399e5afdbb75c510c8810e20c-trebol-de-cuatro-hojas-dibujado.png" alt="" style="opacity:.28"></div>
+<div class="fc" style="top:12%;right:2%;width:58px;--dur:11s;--del:2s;--fc-blur:1px;"><img src="https://images.vexels.com/media/users/3/287591/isolated/preview/668cc1f022a29c4fae75360a5af6a11d-trebol-verde-de-cuatro-hojas.png" alt="" style="opacity:.20"></div>
+<div class="fc" style="bottom:18%;left:3%;width:48px;--dur:10s;--del:3.5s;--fc-blur:0.8px;"><img src="https://www.publicdomainpictures.net/pictures/490000/nahled/st-patricks-day-shamrock.png" alt="" style="opacity:.24"></div>
+<div class="fc" style="bottom:22%;right:2.5%;width:65px;--dur:13s;--del:1s;--fc-blur:0.4px;"><img src="https://images.vexels.com/media/users/3/213252/isolated/preview/ff6e5e5399e5afdbb75c510c8810e20c-trebol-de-cuatro-hojas-dibujado.png" alt="" style="opacity:.20"></div>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+<div id="flash-overlay"></div>
+<div id="correct-ring"></div>
+
+<!-- TF OVERLAY -->
+<div id="tf-instant-overlay">
+  <div class="tf-instant-inner">
+    <div class="tf-instant-emoji" id="tf-emoji"></div>
+    <div class="tf-instant-word" id="tf-word"></div>
+    <div class="tf-instant-sub" id="tf-sub"></div>
+  </div>
+</div>
+
+<!-- LIGHTBOX — image only, no caption -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image detail">
+  <div class="lb-wrap">
+    <img id="lb-img" src="" alt="Gallery image">
+    <div class="lb-counter" id="lb-counter"></div>
+  </div>
+  <button id="lb-close" aria-label="Close lightbox">✕</button>
+  <button class="lb-nav" id="lb-prev" aria-label="Previous image">‹</button>
+  <button class="lb-nav" id="lb-next" aria-label="Next image">›</button>
+</div>
+
+<div id="deco-layer" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- HOME -->
+  <section id="scene-home" class="scene is-active">
+    <img src="https://images.vexels.com/media/users/3/149900/isolated/preview/d6a1601a980f0be1049c4f1eddf847c7-leprechaun-clic-de-dibujos-animados-de-tacones.png" id="lep-main" class="lep-deco lep-deco-left" alt="" aria-hidden="true">
+    <img src="https://png.pngtree.com/png-clipart/20241101/original/pngtree-happy-st-patricks-day-leprechaun-with-green-beer-and-shot-glass-png-image_16578374.png" class="lep-deco lep-deco-right" alt="" aria-hidden="true">
+    <img src="https://hicodenver.com/wp-content/uploads/2023/02/39-Jumping-Leprechaun-1.png" id="lep-jump" alt="" aria-hidden="true">
+    <img src="https://www.publicdomainpictures.net/pictures/490000/nahled/st-patricks-day-shamrock.png" id="big-shamrock" alt="" aria-hidden="true">
+    <div class="home-inner">
+      <div class="home-title-block" id="home-title-block">
+        <div class="home-title-eyebrow">&#10022; Happy St. Patrick's Day &#10022;</div>
+        <h1 class="home-title-main">Irish<span class="accent">Challenge!</span></h1>
+        <p class="home-title-sub">Test your knowledge of the Emerald Isle</p>
+      </div>
+      <div class="celtic-divider" id="celtic-div">
+        <div class="celtic-divider-line"></div>
+        <svg class="celtic-icon" viewBox="0 0 28 28" width="24" height="24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="14" cy="8" rx="7" ry="7" fill="currentColor"/><ellipse cx="8" cy="16" rx="7" ry="7" fill="currentColor"/><ellipse cx="20" cy="16" rx="7" ry="7" fill="currentColor"/><circle cx="14" cy="14" r="5" fill="rgba(255,255,255,.55)"/><rect x="12" y="22" width="4" height="6" rx="2" fill="currentColor"/></svg>
+        <div class="celtic-divider-line"></div>
+      </div>
+      <div class="mode-row" id="mode-row">
+        <div class="mode-card" id="card-patrick" role="button" tabindex="0"><div class="mc-icon-wrap"><svg viewBox="0 0 44 44" width="36" height="36" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="10" width="4" height="24" rx="2" fill="#1e8c3a"/><path d="M20 14 Q15 14 15 10 Q15 6 20 6 Q24 6 24 10" stroke="#1e8c3a" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="13" y="17" width="18" height="3.5" rx="1.75" fill="#2dac50"/><ellipse cx="22" cy="36" rx="3.5" ry="3.5" fill="#4ecb71" opacity=".7"/><ellipse cx="18.5" cy="39" rx="3.5" ry="3.5" fill="#4ecb71" opacity=".7"/><ellipse cx="25.5" cy="39" rx="3.5" ry="3.5" fill="#4ecb71" opacity=".7"/><circle cx="22" cy="38" r="2.5" fill="#9de6b5" opacity=".8"/></svg></div><div class="mc-title">Saint Patrick</div><div class="mc-sub">His Story</div><div class="mc-btn">Explore</div></div>
+        <div class="mode-card gold-card" id="card-green" role="button" tabindex="0"><div class="mc-icon-wrap"><svg viewBox="0 0 44 44" width="36" height="36" xmlns="http://www.w3.org/2000/svg"><path d="M2 42 Q8 26 18 30 Q26 33 34 24 Q38 20 42 26 L42 42Z" fill="#1e8c3a" opacity=".88"/><circle cx="32" cy="10" r="6" fill="#f5c518" opacity=".9"/></svg></div><div class="mc-title">Why Green?</div><div class="mc-sub">Tradition</div><div class="mc-btn">Explore</div></div>
+        <div class="mode-card" id="card-lep2" role="button" tabindex="0"><div class="mc-icon-wrap"><svg viewBox="0 0 44 44" width="36" height="36" xmlns="http://www.w3.org/2000/svg"><ellipse cx="22" cy="26" rx="16" ry="4.5" fill="#13612b"/><ellipse cx="22" cy="25" rx="15.5" ry="3.5" fill="#1e8c3a"/><rect x="14" y="8" width="16" height="18" rx="3" fill="#1e8c3a"/><rect x="14" y="22" width="16" height="4" fill="#f5c518"/><ellipse cx="22" cy="6" rx="3" ry="3" fill="#4ecb71"/><ellipse cx="19" cy="9" rx="3" ry="3" fill="#4ecb71"/><ellipse cx="25" cy="9" rx="3" ry="3" fill="#4ecb71"/><circle cx="22" cy="8" r="2.2" fill="#9de6b5"/></svg></div><div class="mc-title">Leprechauns</div><div class="mc-sub">Irish Magic</div><div class="mc-btn">Explore</div></div>
+        <div class="mode-card gold-card" id="card-twist" role="button" tabindex="0"><div class="mc-icon-wrap"><svg viewBox="0 0 44 44" width="36" height="36" xmlns="http://www.w3.org/2000/svg"><path d="M6 8Q6 3 22 3Q38 3 38 8L38 23Q38 28 22 28Q18 28 13 27L6 35L9 28Q6 26 6 23Z" fill="#1e8c3a"/><path d="M7 9Q7 4.5 22 4.5Q37 4.5 37 9L37 22.5Q37 27 22 27Q18 27 14 26L7 33L9.5 27Q7.5 25.5 7.5 22.5Z" fill="#2dac50"/><text x="14" y="20" font-family="Georgia,serif" font-size="10" font-weight="700" fill="white" opacity=".92">G G G</text></svg></div><div class="mc-title">Twisters</div><div class="mc-sub">Say It Fast</div><div class="mc-btn">Explore</div></div>
+        <div class="mode-card" id="card-q" role="button" tabindex="0"><div class="mc-icon-wrap"><svg viewBox="0 0 44 44" width="36" height="36" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="5" width="28" height="34" rx="6" fill="rgba(237,250,242,.8)"/><path d="M17 16Q17 10 22 10Q27 10 27 15Q27 19.5 22 21L22 25" stroke="#1e8c3a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="30" r="2" fill="#1e8c3a"/><circle cx="35" cy="9" r="7.5" fill="#f5c518"/><polygon points="35,4.5 36.4,7.8 40,7.8 37.3,9.9 38.4,13.2 35,11.1 31.6,13.2 32.7,9.9 30,7.8 33.6,7.8" fill="white" opacity=".88"/></svg></div><div class="mc-title">Questions</div><div class="mc-sub">6 Irish Questions</div><div class="mc-btn">Play Now</div></div>
+        <div class="mode-card gold-card" id="card-r" role="button" tabindex="0"><div class="mc-icon-wrap"><svg viewBox="0 0 44 44" width="36" height="36" xmlns="http://www.w3.org/2000/svg"><path d="M4 38Q4 8 22 8Q40 8 40 38" stroke="#ff6b6b" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M12 38Q12 20 22 20Q32 20 32 38" stroke="#f5c518" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="4" cy="36.5" rx="4" ry="2.2" fill="#c8960a"/><ellipse cx="40" cy="36.5" rx="4" ry="2.2" fill="#c8960a"/></svg></div><div class="mc-title">Riddles</div><div class="mc-sub">3 Irish Riddles</div><div class="mc-btn">Play Now</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="scene-quiz" class="scene">
+    <div class="quiz-topbar">
+      <button class="back-btn" id="back-btn"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M7.5 1L2.5 5.5L7.5 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+      <div class="ring-wrap">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="6"/>
+          <circle id="ring-fill" cx="35" cy="35" r="28" fill="none" stroke="url(#rg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="175.9" transform="rotate(-90 35 35)"/>
+          <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1e8c3a"/><stop offset="50%" stop-color="#f5c518"/><stop offset="100%" stop-color="#4ecb71"/></linearGradient></defs>
+        </svg>
+        <div class="ring-lbl"><strong id="q-num">1</strong><small>of <span id="q-tot">6</span></small></div>
+      </div>
+      <div class="score-pill" id="score-pill">0 pts</div>
+    </div>
+    <div class="quiz-card" id="quiz-card">
+      <div class="quiz-card-feedback" id="card-feedback"></div>
+      <svg class="card-corner tl" viewBox="0 0 40 45" width="28" height="32"><ellipse cx="20" cy="10" rx="10" ry="10" fill="#4ecb71"/><ellipse cx="10" cy="20" rx="10" ry="10" fill="#4ecb71"/><ellipse cx="30" cy="20" rx="10" ry="10" fill="#4ecb71"/><circle cx="20" cy="18" r="7" fill="#9de6b5"/><rect x="17" y="28" width="6" height="14" rx="3" fill="#4ecb71"/></svg>
+      <svg class="card-corner tr" viewBox="0 0 40 45" width="28" height="32"><ellipse cx="20" cy="10" rx="10" ry="10" fill="#4ecb71"/><ellipse cx="10" cy="20" rx="10" ry="10" fill="#4ecb71"/><ellipse cx="30" cy="20" rx="10" ry="10" fill="#4ecb71"/><circle cx="20" cy="18" r="7" fill="#9de6b5"/><rect x="17" y="28" width="6" height="14" rx="3" fill="#4ecb71"/></svg>
+      <div class="section-tag"><span id="s-icon"></span><span id="s-label">Questions</span></div>
+      <div class="q-progress-row">
+        <span class="q-num-badge" id="q-badge">Question 1 of 6</span>
+        <div class="q-progress-bar"><div class="q-progress-fill" id="q-prog-fill" style="width:16.6%"></div></div>
+      </div>
+      <p class="q-text" id="q-text">Loading...</p>
+      <p class="self-judge-prompt" id="self-judge-prompt">Think of your answer, then judge yourself:</p>
+      <div class="judge-row" id="judge-row">
+        <button class="judge-btn correct" id="btn-correct"><span class="judge-btn-icon"><svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="12" fill="rgba(255,255,255,.22)"/><path d="M7 14L12 19L21 9" stroke="white" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span> I Got It Right</button>
+        <button class="judge-btn incorrect" id="btn-incorrect"><span class="judge-btn-icon"><svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="12" fill="rgba(255,255,255,.22)"/><path d="M9 9L19 19M19 9L9 19" stroke="white" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg></span> I Got It Wrong</button>
+      </div>
+      <div class="answer-panel" id="answer-panel">
+        <div id="tf-result-tag-wrap"></div>
+        <div class="answer-panel-label">The Answer</div>
+        <div class="answer-panel-text" id="answer-text"></div>
+        <div class="answer-panel-fact" id="answer-fact"></div>
+      </div>
+      <button class="next-btn" id="next-btn">Next Question</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="scene-result" class="scene">
+    <div class="result-card" id="result-card">
+      <div class="result-badge" id="result-badge"></div>
+      <h2 class="result-title" id="result-title">Well done!</h2>
+      <span class="result-num" id="result-num">0</span>
+      <p class="result-num-label" id="result-num-label">out of 6 correct</p>
+      <div class="result-stars" id="result-stars"></div>
+      <p class="result-msg" id="result-msg"></p>
+      <div id="result-history-wrap"></div>
+      <div class="result-actions">
+        <button class="btn-again" id="btn-again">🍀 Play Again</button>
+        <button class="btn-home-r" id="btn-home">← Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAINT PATRICK -->
+  <section id="scene-patrick" class="scene">
+    <div class="fs-body">
+      <div class="fs-topbar">
+        <button class="back-btn" id="back-patrick"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M7.5 1L2.5 5.5L7.5 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+        <span class="fs-topbar-title">Saint Patrick</span>
+        <div class="fs-topbar-right">
+          <button class="btn-next-section" id="next-patrick"><span>Why Green?</span> <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2L10 7L5 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <img class="fs-sham-bg" style="top:6%;right:1.5%;width:140px;--dur:13s;--del:0s;--op:.07;" src="https://images.vexels.com/media/users/3/213252/isolated/preview/ff6e5e5399e5afdbb75c510c8810e20c-trebol-de-cuatro-hojas-dibujado.png" alt="" aria-hidden="true">
+      <div class="fs-hl">
+        <div class="fs-hl-left">
+          <div class="fs-hl-ey">c. 385 AD — Patron Saint of Ireland</div>
+          <h2 class="fs-h1">The Life of <em>Saint Patrick</em></h2>
+        </div>
+        <span class="fs-hl-q">"I am Patrick, a sinner, most unlearned, the least of all the faithful." — St. Patrick</span>
+      </div>
+      <div class="fs-grid fsg-sp" id="pat-grid">
+        <div class="fc-cell" data-lb-src="https://timemaps.com/wp-content/uploads/2016/10/xbritain.jpg.pagespeed.ic.Czt2KESd3a.jpg">
+          <img src="https://timemaps.com/wp-content/uploads/2016/10/xbritain.jpg.pagespeed.ic.Czt2KESd3a.jpg" alt="Roman Britain Map" loading="lazy">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell" data-lb-src="https://thegenevanfoundation.com/wp-content/uploads/2020/10/Patrick-as-a-Shepherd.jpg">
+          <img src="https://thegenevanfoundation.com/wp-content/uploads/2020/10/Patrick-as-a-Shepherd.jpg" alt="Patrick as Shepherd" loading="lazy" style="object-position:center 15%;">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell" data-lb-src="https://i.pinimg.com/736x/92/c1/1c/92c11c9623fa737934a49b0fe3e7b77f.jpg">
+          <img src="https://i.pinimg.com/736x/92/c1/1c/92c11c9623fa737934a49b0fe3e7b77f.jpg" alt="Patrick Preaching" loading="lazy" style="object-position:center 12%;">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell" data-lb-src="https://media.istockphoto.com/id/170615763/photo/prayer-for-salvation-and-forgiveness.jpg?s=612x612&w=0&k=20&c=Z6kNNTt91yiCZWn_AZXauFL83AFJXTmvwgKi7Zz8ry8=">
+          <img src="https://media.istockphoto.com/id/170615763/photo/prayer-for-salvation-and-forgiveness.jpg?s=612x612&w=0&k=20&c=Z6kNNTt91yiCZWn_AZXauFL83AFJXTmvwgKi7Zz8ry8=" alt="Prayer" loading="lazy">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell c-png" data-lb-src="https://png.pngtree.com/png-vector/20251117/ourmid/pngtree-glossy-st-patrick-s-day-shamrock-icon-png-image_17972638.webp">
+          <img src="https://png.pngtree.com/png-vector/20251117/ourmid/pngtree-glossy-st-patrick-s-day-shamrock-icon-png-image_17972638.webp" alt="Holy Shamrock" loading="lazy">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell" data-lb-src="https://i.ytimg.com/vi/b5WvDxmxyYQ/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAlBJVbIy0VQ-BAtuQ4pPmPzf5EVQ">
+          <img src="https://i.ytimg.com/vi/b5WvDxmxyYQ/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAlBJVbIy0VQ-BAtuQ4pPmPzf5EVQ" alt="St Patricks Day Parade" loading="lazy" style="object-position:center 45%;">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+      </div>
+      <div class="fs-stats">
+        <div class="fs-si"><div class="fs-si-n">385</div><div class="fs-si-info"><div class="fs-si-l">Birth Year</div><div class="fs-si-d">Roman Britain</div></div></div>
+        <div class="fs-si"><div class="fs-si-n">16</div><div class="fs-si-info"><div class="fs-si-l">Kidnapped</div><div class="fs-si-d">Taken as a slave</div></div></div>
+        <div class="fs-si"><div class="fs-si-n">432</div><div class="fs-si-info"><div class="fs-si-l">Returned</div><div class="fs-si-d">As a missionary</div></div></div>
+        <div class="fs-si"><div class="fs-si-n">Mar 17</div><div class="fs-si-info"><div class="fs-si-l">Feast Day</div><div class="fs-si-d">100+ countries</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY GREEN -->
+  <section id="scene-green" class="scene">
+    <div class="fs-body">
+      <div class="fs-topbar">
+        <button class="back-btn" id="back-green"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M7.5 1L2.5 5.5L7.5 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+        <span class="fs-topbar-title">Why People Wear Green</span>
+        <div class="fs-topbar-right">
+          <button class="btn-next-section" id="next-green"><span>Leprechauns</span> <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2L10 7L5 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <img class="fs-sham-bg" style="top:7%;right:2%;width:125px;--dur:12s;--del:1s;--op:.08;" src="https://images.vexels.com/media/users/3/287591/isolated/preview/668cc1f022a29c4fae75360a5af6a11d-trebol-verde-de-cuatro-hojas.png" alt="" aria-hidden="true">
+      <div class="fs-hl">
+        <div class="fs-hl-left">
+          <div class="fs-hl-ey">Landscape · Identity · Tradition</div>
+          <h2 class="fs-h1">The <em>Green</em> of Ireland</h2>
+        </div>
+        <span class="fs-hl-q">"So lush, so vivid that poets named it the Emerald Isle — and the colour became the soul of a nation."</span>
+      </div>
+      <div class="fs-grid fsg-gr" id="grn-grid">
+        <div class="fc-cell" data-lb-src="https://t4.ftcdn.net/jpg/01/79/77/07/360_F_179770766_EAOJZ3yV86o3WSabEQ7GAyoSk12d3VR7.jpg">
+          <img src="https://t4.ftcdn.net/jpg/01/79/77/07/360_F_179770766_EAOJZ3yV86o3WSabEQ7GAyoSk12d3VR7.jpg" alt="Ireland rolling hills" loading="lazy" style="object-position:center 62%;">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell c-png" data-lb-src="https://easydrawingguides.com/wp-content/uploads/2021/12/CartoonLeprechaunstep-by-step-drawing-tutorial-step-10.png">
+          <img src="https://easydrawingguides.com/wp-content/uploads/2021/12/CartoonLeprechaunstep-by-step-drawing-tutorial-step-10.png" alt="Leprechaun in green" loading="lazy">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell" data-lb-src="https://ichef.bbci.co.uk/ace/standard/2048/cpsprodpb/75de/live/71fa2210-033a-11f0-9d83-c7f80f10afdc.jpg">
+          <img src="https://ichef.bbci.co.uk/ace/standard/2048/cpsprodpb/75de/live/71fa2210-033a-11f0-9d83-c7f80f10afdc.jpg" alt="People wearing green" loading="lazy" style="object-position:center 32%;">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell c-png" data-lb-src="https://clipart-library.com/images/6iyXxznAT.png">
+          <img src="https://clipart-library.com/images/6iyXxznAT.png" alt="Shamrock" loading="lazy">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+      </div>
+      <div class="fs-stats">
+        <div class="fs-si"><div class="fs-si-n">32</div><div class="fs-si-info"><div class="fs-si-l">Counties</div><div class="fs-si-d">All draped in green</div></div></div>
+        <div class="fs-si"><div class="fs-si-n">100+</div><div class="fs-si-info"><div class="fs-si-l">Countries</div><div class="fs-si-d">Celebrate in green</div></div></div>
+        <div class="fs-si"><div class="fs-si-n">18th c.</div><div class="fs-si-info"><div class="fs-si-l">Shamrock</div><div class="fs-si-d">National emblem</div></div></div>
+        <div class="fs-si"><div class="fs-si-n">3</div><div class="fs-si-info"><div class="fs-si-l">Leaves</div><div class="fs-si-d">Symbol of Trinity</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEPRECHAUNS -->
+  <section id="scene-leprechaun" class="scene">
+    <div class="fs-body">
+      <div class="fs-topbar">
+        <button class="back-btn" id="back-lep"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M7.5 1L2.5 5.5L7.5 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+        <span class="fs-topbar-title">Leprechauns</span>
+        <div class="fs-topbar-right">
+          <button class="btn-next-section" id="next-lep"><span>Twisters</span> <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2L10 7L5 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <img class="fs-sham-bg" style="top:7%;right:1.5%;width:115px;--dur:11s;--del:2s;--op:.07;" src="https://images.vexels.com/media/users/3/213252/isolated/preview/ff6e5e5399e5afdbb75c510c8810e20c-trebol-de-cuatro-hojas-dibujado.png" alt="" aria-hidden="true">
+      <div class="fs-hl">
+        <div class="fs-hl-left">
+          <div class="fs-hl-ey">Magic · Gold · Mischief · Irish Mythology</div>
+          <h2 class="fs-h1">The <em>Leprechauns</em></h2>
+        </div>
+        <span class="fs-hl-q">"If you catch a leprechaun, he must grant three wishes — but beware, they are the greatest tricksters!"</span>
+      </div>
+      <div class="fs-grid fsg-lp" id="lep-grid">
+        <div class="fc-cell c-png" data-lb-src="https://png.pngtree.com/png-clipart/20250418/original/pngtree-a-mischievous-leprechaun-carrying-bag-possibly-filled-with-gold-and-hidden-png-image_20727968.png">
+          <img src="https://png.pngtree.com/png-clipart/20250418/original/pngtree-a-mischievous-leprechaun-carrying-bag-possibly-filled-with-gold-and-hidden-png-image_20727968.png" alt="Mischievous leprechaun" loading="lazy">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell c-png" data-lb-src="https://png.pngtree.com/png-clipart/20250223/original/pngtree-pot-of-gold-with-a-rainbow-in-the-sky-representing-luck-png-image_20501210.png">
+          <img src="https://png.pngtree.com/png-clipart/20250223/original/pngtree-pot-of-gold-with-a-rainbow-in-the-sky-representing-luck-png-image_20501210.png" alt="Pot of gold rainbow" loading="lazy">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell c-png" data-lb-src="https://png.pngtree.com/png-vector/20250215/ourmid/pngtree-irish-leprechaun-with-a-pot-of-gold-standing-cartoon-vector-illustration-png-image_15483170.png">
+          <img src="https://png.pngtree.com/png-vector/20250215/ourmid/pngtree-irish-leprechaun-with-a-pot-of-gold-standing-cartoon-vector-illustration-png-image_15483170.png" alt="Leprechaun with gold" loading="lazy">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+        <div class="fc-cell c-png" data-lb-src="https://png.pngtree.com/png-vector/20260226/ourmid/pngtree-cute-leprechaun-shoes-with-gold-buckles-png-image_18785593.webp">
+          <img src="https://png.pngtree.com/png-vector/20260226/ourmid/pngtree-cute-leprechaun-shoes-with-gold-buckles-png-image_18785593.webp" alt="Leprechaun boots" loading="lazy">
+          <div class="fc-zoom-hint">🔍</div>
+        </div>
+      </div>
+      <div class="fs-stats">
+        <div class="fs-si"><div class="fs-si-n">3</div><div class="fs-si-info"><div class="fs-si-l">Wishes</div><div class="fs-si-d">If you catch one</div></div></div>
+        <div class="fs-si"><div class="fs-si-n">~2 ft</div><div class="fs-si-info"><div class="fs-si-l">Height</div><div class="fs-si-d">Tiny fairy cobblers</div></div></div>
+        <div class="fs-si"><div class="fs-si-n">1000+</div><div class="fs-si-info"><div class="fs-si-l">Years Old</div><div class="fs-si-d">In Irish folklore</div></div></div>
+        <div class="fs-si"><div class="fs-si-n">1</div><div class="fs-si-info"><div class="fs-si-l">Escape</div><div class="fs-si-d">Almost impossible</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TONGUE TWISTERS -->
+  <section id="scene-twister" class="scene">
+    <div class="fs-body">
+      <div class="fs-topbar">
+        <button class="back-btn" id="back-twist"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M7.5 1L2.5 5.5L7.5 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+        <span class="fs-topbar-title">Tongue Twisters</span>
+        <div class="fs-topbar-right">
+          <button class="btn-next-section" id="next-twist"><span>Questions</span> <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2L10 7L5 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <img class="fs-tw-bg" style="width:210px;top:0%;left:-40px;--tb:13s;--td:0s;" src="https://images.vexels.com/media/users/3/213252/isolated/preview/ff6e5e5399e5afdbb75c510c8810e20c-trebol-de-cuatro-hojas-dibujado.png" alt="" aria-hidden="true" loading="lazy">
+      <img class="fs-tw-bg" style="width:160px;bottom:-10px;right:-30px;--tb:10s;--td:5s;" src="https://images.vexels.com/media/users/3/287591/isolated/preview/668cc1f022a29c4fae75360a5af6a11d-trebol-verde-de-cuatro-hojas.png" alt="" aria-hidden="true" loading="lazy">
+      <div class="fs-tw-coin" style="left:12%;top:-30px;--csz:20px;--cdur:9s;--cdel:-3s;"></div>
+      <div class="fs-tw-coin" style="left:65%;top:-30px;--csz:18px;--cdur:10s;--cdel:-1s;"></div>
+      <img class="fs-tw-lft" src="https://images.vexels.com/media/users/3/213252/isolated/preview/ff6e5e5399e5afdbb75c510c8810e20c-trebol-de-cuatro-hojas-dibujado.png" alt="" aria-hidden="true" loading="lazy">
+      <img class="fs-tw-rgt" src="https://hicodenver.com/wp-content/uploads/2023/02/39-Jumping-Leprechaun-1.png" alt="" aria-hidden="true" loading="lazy">
+      <div class="fs-tw-stage" id="tw-stage">
+        <div class="fs-tw-rainbow"></div>
+        <div class="fs-tw-ey">Irish Tongue Twister</div>
+        <div class="fs-tw-txt" id="tw-txt">Green glitter<br>grows gracefully<br>in Galway gardens.</div>
+        <div class="fs-tw-wds" id="tw-wds">
+          <span class="fs-tw-w">Green</span><span class="fs-tw-w gw">Glitter</span>
+          <span class="fs-tw-w">Grows</span><span class="fs-tw-w gw">Gracefully</span>
+          <span class="fs-tw-w">in Galway</span><span class="fs-tw-w gw">Gardens</span>
+        </div>
+        <div class="fs-tw-imgs">
+          <div class="fs-tw-ib"><img src="https://images.vexels.com/media/users/3/287591/isolated/preview/668cc1f022a29c4fae75360a5af6a11d-trebol-verde-de-cuatro-hojas.png" alt="" loading="lazy" style="animation:floatClover 9s ease-in-out infinite;"><span>Lucky</span></div>
+          <div class="fs-tw-ib"><img src="https://png.pngtree.com/png-vector/20250215/ourmid/pngtree-irish-leprechaun-with-a-pot-of-gold-standing-cartoon-vector-illustration-png-image_15483170.png" alt="" loading="lazy" style="animation:floatClover 7s ease-in-out infinite 1.5s;"><span>Say it!</span></div>
+          <div class="fs-tw-ib"><img src="https://png.pngtree.com/png-clipart/20250223/original/pngtree-pot-of-gold-with-a-rainbow-in-the-sky-representing-luck-png-image_20501210.png" alt="" loading="lazy" style="animation:floatClover 11s ease-in-out infinite 3s;"><span>Gold!</span></div>
+          <div class="fs-tw-ib"><img src="https://www.publicdomainpictures.net/pictures/490000/nahled/st-patricks-day-shamrock.png" alt="" loading="lazy" style="animation:floatClover 8s ease-in-out infinite 4.5s;"><span>Luck!</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   ☘  ST. PATRICK'S DAY CHALLENGE
+   ══════════════════════════════════════════════════════ */
+
+const DATA = {
+  questions:[
+    {q:"What do leprechauns usually look like and what do they do?",answer:"They are tiny, old men dressed in green suits and hats. They are cobblers who hide pots of gold!",fact:"Leprechauns come from Irish folklore — they are mischievous fairy shoemakers. If you catch one, legend says he must grant you three wishes!",type:'open'},
+    {q:"Leprechauns are tall and serious creatures.",answer:"False — Leprechauns are small and mischievous!",fact:"In Irish folklore, leprechauns are tiny, tricky fairy cobblers known for their playful and sneaky personalities.",type:'tf',correct:false},
+    {q:"Why is green an important color in Ireland?",answer:"Because Ireland is known as the 'Emerald Isle' — famous for its lush green landscapes and fields.",fact:"Ireland's green hills inspired the nickname 'Emerald Isle', coined by poet William Drennan. Green also symbolizes Irish national identity.",type:'open'},
+    {q:"Wearing green can make you invisible to leprechauns.",answer:"True — According to Irish folklore tradition!",fact:"The tradition says leprechauns can't see you in green because it blends with nature. That's also why people pinch those not wearing green on St. Patrick's Day!",type:'tf',correct:true},
+    {q:"What happened to Saint Patrick when he was a teenager?",answer:"He was kidnapped by Irish raiders and brought to Ireland as a slave!",fact:"Patrick was captured at age 16 from Roman Britain and worked as a shepherd in Ireland for 6 years before escaping back home.",type:'open'},
+    {q:"Saint Patrick never returned to Ireland after escaping.",answer:"False — He came back as a bishop to spread Christianity!",fact:"After escaping, Patrick studied religion in Europe and later returned to Ireland, where he converted thousands to Christianity and became its patron saint.",type:'tf',correct:false}
+  ],
+  riddles:[
+    {q:"I am small and green,\nwith luck you might see me,\nI guard a big treasure\nno one can find easily.\nWho am I?",answer:"A Leprechaun!",fact:"Leprechauns are mythical Irish fairy cobblers known for hiding their pots of gold at the end of rainbows!",type:'open'},
+    {q:"I wear lots of green\nand come in March,\nI celebrate Ireland\nwith joy in my heart.\nWhat am I?",answer:"St. Patrick's Day!",fact:"St. Patrick's Day is celebrated on March 17th every year, honoring Ireland's patron saint with parades, green clothes, and festivities around the world!",type:'open'},
+    {q:"I am the color of luck,\nof shamrocks on the ground,\nyou see me a lot in March,\neverywhere I am found.\nWhat color am I?",answer:"Green!",fact:"Green is the color most associated with Ireland and St. Patrick's Day — from the shamrock to the rolling hills of the Emerald Isle!",type:'open'}
+  ]
+};
+
+const state = {mode:'', data:[], currentQ:0, score:0, answered:false, history:[]};
+
+/* ── SCENE MANAGER ── */
+const SM = (()=>{
+  let active = 'home';
+  const els = {
+    home:document.getElementById('scene-home'),quiz:document.getElementById('scene-quiz'),
+    result:document.getElementById('scene-result'),patrick:document.getElementById('scene-patrick'),
+    green:document.getElementById('scene-green'),leprechaun:document.getElementById('scene-leprechaun'),
+    twister:document.getElementById('scene-twister')
+  };
+  const reg = {home:[],quiz:[],result:[],patrick:[],green:[],leprechaun:[],twister:[]};
+  function track(scene,el,type,fn){el.addEventListener(type,fn);reg[scene].push({el,type,fn});}
+  function purge(scene){reg[scene].forEach(({el,type,fn})=>el.removeEventListener(type,fn));reg[scene]=[];}
+  async function go(to,...args){
+    if(to===active)return;
+    const fromId=active,fromEl=els[fromId],toEl=els[to];
+    await new Promise(res=>{
+      gsap.to(fromEl,{x:-60,opacity:0,scale:.94,duration:.3,ease:'power2.in',onComplete(){
+        fromEl.classList.remove('is-active');gsap.set(fromEl,{x:0,opacity:1,scale:1});res();
+      }});
+    });
+    purge(fromId);active=to;toEl.classList.add('is-active');
+    gsap.set(toEl,{x:60,opacity:0,scale:.97});
+    Scenes[to].setup(...args);
+    gsap.to(toEl,{x:0,opacity:1,scale:1,duration:.4,ease:'power3.out'});
+  }
+  return{go,track,getActive:()=>active};
+})();
+const on=(s,el,t,fn)=>SM.track(s,el,t,fn);
+
+/* ── AUDIO ── */
+const Audio=(()=>{
+  let ctx=null;
+  const get=()=>{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();return ctx;};
+  function play(type){
+    try{
+      const c=get(),t=c.currentTime;
+      if(type==='correct'){
+        [[523,.0],[659,.08],[784,.16],[1047,.26],[1318,.38]].forEach(([f,d])=>{
+          const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=f;
+          g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+.28);o.start(t+d);o.stop(t+d+.34);
+        });
+      }else if(type==='wrong'){
+        const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sawtooth';
+        o.frequency.setValueAtTime(330,t);o.frequency.linearRampToValueAtTime(88,t+.5);
+        g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.start(t);o.stop(t+.6);
+      }else if(type==='coin'){
+        [[1800,.0],[2400,.04],[1200,.08]].forEach(([f,d])=>{
+          const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=f;
+          g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.14);o.start(t+d);o.stop(t+d+.18);
+        });
+      }else if(type==='fanfare'){
+        [[392,.0],[523,.1],[659,.2],[784,.32],[1047,.46],[1318,.62]].forEach(([f,d])=>{
+          const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='triangle';o.frequency.value=f;
+          g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.2,t+d+.04);g.gain.exponentialRampToValueAtTime(.001,t+d+.26);o.start(t+d);o.stop(t+d+.3);
+        });
+      }
+    }catch(e){}
+  }
+  return{play};
+})();
+
+/* ── CONFETTI ── */
+const Confetti=(()=>{
+  const cv=document.getElementById('confetti-canvas');
+  const cx=cv.getContext('2d');
+  let parts=[];let raf=null;
+  function resize(){cv.width=innerWidth;cv.height=innerHeight;}
+  resize();addEventListener('resize',resize);
+  function burst(n=70,bx,by){
+    const ox=bx??cv.width*.5,oy=by??cv.height*.45;
+    const cols=['#1e8c3a','#4ecb71','#9de6b5','#f5c518','#ffe566','#ffb3c1','#b3d9ff','#e8d5ff','#ffd6b3','#ff8c8c','#c8960a'];
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2,sp=Math.random()*13+4;
+      parts.push({x:ox+(Math.random()-.5)*100,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-Math.random()*8,c:cols[Math.floor(Math.random()*cols.length)],sz:Math.random()*10+4,r:Math.random()*360,rv:(Math.random()-.5)*13,life:1,dec:Math.random()*.012+.005,sh:['rect','circle','diamond'][Math.floor(Math.random()*3)]});
+    }
+    if(!raf)tick();
+  }
+  function tick(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    parts=parts.filter(p=>p.life>.01);
+    parts.forEach(p=>{
+      p.vy+=.32;p.x+=p.vx;p.y+=p.vy;p.vx*=.989;p.r+=p.rv;p.life-=p.dec;
+      cx.save();cx.globalAlpha=p.life;cx.translate(p.x,p.y);cx.rotate(p.r*Math.PI/180);
+      cx.fillStyle=p.c;
+      if(p.sh==='rect')cx.fillRect(-p.sz/2,-p.sz/4,p.sz,p.sz/2);
+      else if(p.sh==='circle'){cx.beginPath();cx.arc(0,0,p.sz/2.5,0,Math.PI*2);cx.fill();}
+      else{cx.beginPath();cx.moveTo(0,-p.sz/2);cx.lineTo(p.sz/3,0);cx.lineTo(0,p.sz/2);cx.lineTo(-p.sz/3,0);cx.closePath();cx.fill();}
+      cx.restore();
+    });
+    parts.length?raf=requestAnimationFrame(tick):(raf=null,cx.clearRect(0,0,cv.width,cv.height));
+  }
+  return{burst};
+})();
+
+/* ── BACKGROUND ── */
+(()=>{
+  const cv=document.getElementById('bg-canvas');const cx=cv.getContext('2d');let pts=[],t=0;
+  function resize(){cv.width=innerWidth;cv.height=innerHeight;pts=[];const n=Math.floor(innerWidth/20);for(let i=0;i<n;i++)pts.push(mkPt(true));}
+  function mkPt(rnd){const c=[[255,182,193],[173,216,255],[182,255,182],[255,255,182]][Math.floor(Math.random()*4)];return{x:Math.random()*cv.width,y:rnd?Math.random()*cv.height:cv.height+20,r:Math.random()*2.5+.8,sp:Math.random()*.4+.08,dr:(Math.random()-.5)*.22,col:`rgba(${c[0]},${c[1]},${c[2]},${(Math.random()*.07+.02).toFixed(3)})`};}
+  function loop(){t++;cx.clearRect(0,0,cv.width,cv.height);pts.forEach((p,i)=>{p.y-=p.sp;p.x+=p.dr+Math.sin(t*.01+i)*.07;if(p.y<-10)pts[i]=mkPt(false);cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=p.col;cx.fill();});requestAnimationFrame(loop);}
+  resize();addEventListener('resize',resize);loop();
+})();
+
+/* ── DECO LAYER ── */
+(()=>{
+  const layer=document.getElementById('deco-layer');
+  const srcs=['https://images.vexels.com/media/users/3/213252/isolated/preview/ff6e5e5399e5afdbb75c510c8810e20c-trebol-de-cuatro-hojas-dibujado.png','https://images.vexels.com/media/users/3/287591/isolated/preview/668cc1f022a29c4fae75360a5af6a11d-trebol-verde-de-cuatro-hojas.png','https://www.publicdomainpictures.net/pictures/490000/nahled/st-patricks-day-shamrock.png'];
+  for(let i=0;i<12;i++){const d=document.createElement('div');d.className='deco-item';const sz=Math.random()*18+8;d.style.cssText=`left:${Math.random()*100}%;animation-duration:${Math.random()*14+17}s;animation-delay:-${Math.random()*16}s;`;const img=document.createElement('img');img.src=srcs[Math.floor(Math.random()*3)];img.style.cssText=`width:${sz}px;height:${sz}px;object-fit:contain;opacity:${(Math.random()*.1+.03).toFixed(2)}`;d.appendChild(img);layer.appendChild(d);}
+})();
+
+/* ── HELPERS ── */
+function flashScreen(type){
+  const ov=document.getElementById('flash-overlay');
+  ov.style.background=type==='correct'?'radial-gradient(ellipse at center,rgba(78,203,113,.28) 0%,transparent 70%)':'radial-gradient(ellipse at center,rgba(229,57,53,.20) 0%,transparent 70%)';
+  gsap.fromTo(ov,{opacity:1},{opacity:0,duration:.6,ease:'power2.out'});
+}
+function shakeScreen(){
+  const app=document.getElementById('app');
+  gsap.timeline().to(app,{x:-14,duration:.055}).to(app,{x:14,duration:.055}).to(app,{x:-10,duration:.055}).to(app,{x:10,duration:.055}).to(app,{x:0,duration:.055});
+}
+function correctBurstRing(){
+  const ring=document.getElementById('correct-ring');
+  gsap.set(ring,{width:0,height:0,opacity:1});
+  gsap.to(ring,{width:'60vmin',height:'60vmin',opacity:0,boxShadow:'0 0 0 4px rgba(45,172,80,.65)',borderRadius:'50%',duration:.7,ease:'power2.out',onComplete(){gsap.set(ring,{width:0,height:0,boxShadow:'none'});}});
+}
+function popPoint(isCorrect){
+  const pop=document.createElement('div');pop.className='point-pop';
+  pop.textContent=isCorrect?'+1':'✗';
+  pop.style.cssText=`left:${40+Math.random()*20}%;top:${30+Math.random()*15}%;color:${isCorrect?'#1e8c3a':'#b71c1c'};`;
+  document.body.appendChild(pop);setTimeout(()=>pop.remove(),1200);
+}
+function spawnCelebrateItems(){
+  const items=['☘','⭐','💚','✨','🌈'];
+  for(let i=0;i<5;i++){
+    const el=document.createElement('div');el.className='celebrate-item';
+    el.textContent=items[Math.floor(Math.random()*items.length)];
+    el.style.cssText=`left:${25+Math.random()*50}%;top:${25+Math.random()*35}%;animation-delay:${Math.random()*0.3}s`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),1800);
+  }
+}
+function updateRing(cur,tot){
+  const ring=document.getElementById('ring-fill');if(!ring)return;
+  gsap.to(ring,{strokeDashoffset:175.9*(1-cur/tot),duration:.55,ease:'power2.out'});
+  document.getElementById('q-num').textContent=cur;
+  document.getElementById('q-tot').textContent=tot;
+}
+
+/* ── TF OVERLAY ── */
+function showTFInstantFeedback(isCorrect,statementIsTrue,userChoseTrue,onDone){
+  const ov=document.getElementById('tf-instant-overlay');
+  document.getElementById('tf-emoji').textContent=isCorrect?'✅':'❌';
+  document.getElementById('tf-word').textContent=isCorrect?'CORRECT!':'WRONG!';
+  const actualAnswer=statementIsTrue?'TRUE':'FALSE';
+  document.getElementById('tf-sub').textContent=isCorrect?`The statement is ${actualAnswer} — you got it!`:`You chose ${userChoseTrue?'True':'False'} — the answer is ${actualAnswer}.`;
+  ov.className='tf-show '+(isCorrect?'tf-correct-bg':'tf-wrong-bg');
+  ov.style.opacity='0';ov.style.pointerEvents='all';
+  setTimeout(()=>{ov.style.opacity='1';},10);
+  setTimeout(()=>{
+    ov.style.opacity='0';
+    setTimeout(()=>{ov.className='';ov.style.pointerEvents='none';if(onDone)onDone();},300);
+  },900);
+}
+
+/* ══════════════════════════════════════════════
+   LIGHTBOX — rebuilt to always work on re-open
+   ══════════════════════════════════════════════ */
+let lbCells=[];
+let lbIndex=0;
+
+function openLightbox(cells,index){
+  lbCells=cells;
+  lbIndex=index;
+  const lb=document.getElementById('lightbox');
+  // Always reset state fully before opening
+  lb.classList.remove('lb-open');
+  populateLightbox();
+  // Force reflow then open
+  requestAnimationFrame(()=>{
+    lb.classList.add('lb-open');
+    gsap.fromTo('.lb-wrap',{scale:.88,opacity:0},{scale:1,opacity:1,duration:.38,ease:'back.out(1.8)'});
+  });
+  document.removeEventListener('keydown',lbKeyHandler);
+  document.addEventListener('keydown',lbKeyHandler);
+}
+
+function populateLightbox(){
+  const cell=lbCells[lbIndex];
+  if(!cell)return;
+  const img=cell.querySelector('img');
+  const lbImg=document.getElementById('lb-img');
+  lbImg.src='';
+  // Small delay to force browser to reload the image cleanly
+  setTimeout(()=>{lbImg.src=img?img.src:'';},10);
+  lbImg.alt=img?img.alt:'';
+  document.getElementById('lb-counter').textContent=`${lbIndex+1} of ${lbCells.length}`;
+}
+
+function closeLightbox(){
+  const lb=document.getElementById('lightbox');
+  gsap.to('.lb-wrap',{scale:.9,opacity:0,duration:.22,ease:'power2.in',onComplete(){
+    lb.classList.remove('lb-open');
+    gsap.set('.lb-wrap',{scale:1,opacity:1}); // reset for next open
+  }});
+  document.removeEventListener('keydown',lbKeyHandler);
+}
+
+function lbNavigate(dir){
+  lbIndex=(lbIndex+dir+lbCells.length)%lbCells.length;
+  const lbImg=document.getElementById('lb-img');
+  gsap.to(lbImg,{opacity:0,x:dir>0?-20:20,duration:.15,ease:'power2.in',onComplete(){
+    populateLightbox();
+    gsap.fromTo(lbImg,{opacity:0,x:dir>0?20:-20},{opacity:1,x:0,duration:.22,ease:'power3.out'});
+  }});
+}
+
+function lbKeyHandler(e){
+  if(e.key==='Escape')closeLightbox();
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')lbNavigate(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')lbNavigate(-1);
+}
+
+document.getElementById('lb-close').addEventListener('click',closeLightbox);
+document.getElementById('lb-next').addEventListener('click',()=>lbNavigate(1));
+document.getElementById('lb-prev').addEventListener('click',()=>lbNavigate(-1));
+document.getElementById('lightbox').addEventListener('click',e=>{
+  if(e.target===document.getElementById('lightbox'))closeLightbox();
+});
+
+/* ── GALLERY CELL SETUP ── */
+function enhanceGalleryCells(gridId){
+  const grid=document.getElementById(gridId);
+  if(!grid)return;
+  const cells=[...grid.querySelectorAll('.fc-cell')];
+  cells.forEach((cell,i)=>{
+    // Add exhibit badge
+    if(!cell.querySelector('.fc-exhibit-num')){
+      const badge=document.createElement('div');
+      badge.className='fc-exhibit-num';
+      badge.textContent=String(i+1).padStart(2,'0');
+      cell.appendChild(badge);
+    }
+    // Click opens lightbox — remove old listeners by cloning
+    const newCell=cell.cloneNode(true);
+    cell.parentNode.replaceChild(newCell,cell);
+    cells[i]=newCell;
+    newCell.addEventListener('click',()=>openLightbox(cells,i));
+  });
+}
+
+/* ── SCENES ── */
+const Scenes={
+
+  home:{
+    setup(){
+      const lep=document.getElementById('lep-main');
+      const tBlock=document.getElementById('home-title-block');
+      const cDiv=document.getElementById('celtic-div');
+      const mRow=document.getElementById('mode-row');
+      gsap.set([lep,tBlock,cDiv,mRow],{opacity:0,y:32});
+      gsap.timeline({delay:.05})
+        .to(lep,{opacity:1,y:0,duration:.65,ease:'back.out(1.8)'})
+        .to(tBlock,{opacity:1,y:0,duration:.5,ease:'power3.out'},'-=.3')
+        .to(cDiv,{opacity:1,y:0,duration:.38,ease:'power3.out'},'-=.15')
+        .to(mRow,{opacity:1,y:0,duration:.48,ease:'back.out(1.5)'},'-=.12');
+
+      const allCards=[
+        {id:'card-q',action:()=>SM.go('quiz','questions')},
+        {id:'card-r',action:()=>SM.go('quiz','riddles')},
+        {id:'card-patrick',action:()=>SM.go('patrick')},
+        {id:'card-green',action:()=>SM.go('green')},
+        {id:'card-lep2',action:()=>SM.go('leprechaun')},
+        {id:'card-twist',action:()=>SM.go('twister')}
+      ];
+      allCards.forEach(({id,action})=>{
+        const card=document.getElementById(id);
+        const moveFn=e=>{
+          const b=card.getBoundingClientRect();
+          const mx=(e.clientX-b.left-b.width/2)/(b.width/2);
+          const my=(e.clientY-b.top-b.height/2)/(b.height/2);
+          gsap.to(card,{rotateX:-my*10,rotateY:mx*10,z:16,duration:.32,ease:'power2.out',transformPerspective:700});
+          card.style.setProperty('--gx',(50+mx*40)+'%');
+          card.style.setProperty('--gy',(50+my*40)+'%');
+        };
+        const leaveFn=()=>gsap.to(card,{rotateX:0,rotateY:0,z:0,duration:.7,ease:'elastic.out(1,.5)',transformPerspective:700});
+        const clickFn=()=>{
+          Audio.play('coin');
+          gsap.timeline().to(card,{scale:.88,duration:.1,ease:'power2.in'}).to(card,{scale:1,duration:.35,ease:'back.out(2.5)'});
+          setTimeout(action,240);
+        };
+        on('home',card,'mousemove',moveFn);
+        on('home',card,'mouseleave',leaveFn);
+        on('home',card,'click',clickFn);
+        on('home',card,'keydown',e=>{if(e.key==='Enter'||e.key===' ')clickFn();});
+      });
+    }
+  },
+
+  quiz:{
+    setup(mode){
+      state.mode=mode;state.data=DATA[mode];state.currentQ=0;state.score=0;state.answered=false;state.history=[];
+      const isQ=mode==='questions';
+      document.getElementById('s-label').textContent=isQ?'Questions':'Riddles';
+      document.getElementById('s-icon').innerHTML=isQ
+        ?`<svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 3.5Q4 1 6 1Q8 1 8 3Q8 5 6 5.5L6 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="6" cy="10" r="1" fill="currentColor"/></svg>`
+        :`<svg width="12" height="12" viewBox="0 0 12 12"><ellipse cx="6" cy="5" rx="4" ry="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 8L8 8M4.5 10L7.5 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+      on('quiz',document.getElementById('back-btn'),'click',()=>SM.go('home'));
+      on('quiz',document.getElementById('next-btn'),'click',()=>Scenes.quiz.nextQ());
+      on('quiz',document.getElementById('btn-correct'),'click',()=>Scenes.quiz.judge(true));
+      on('quiz',document.getElementById('btn-incorrect'),'click',()=>Scenes.quiz.judge(false));
+      this.renderQ();
+    },
+
+    renderQ(){
+      const {data,currentQ,score,mode}=state;
+      const q=data[currentQ];const tot=data.length;
+      updateRing(currentQ+1,tot);
+      document.getElementById('score-pill').textContent=score+' pts';
+      const label=mode==='questions'?'Question':'Riddle';
+      document.getElementById('q-badge').textContent=`${label} ${currentQ+1} of ${tot}`;
+      document.getElementById('q-prog-fill').style.width=((currentQ+1)/tot*100)+'%';
+      const qtEl=document.getElementById('q-text');
+      gsap.set(qtEl,{opacity:0,y:-16,scale:.97});
+      qtEl.textContent=q.q;
+      mode==='riddles'?qtEl.classList.add('is-riddle'):qtEl.classList.remove('is-riddle');
+      gsap.to(qtEl,{opacity:1,y:0,scale:1,duration:.42,ease:'back.out(1.4)',delay:.05});
+      const isTF=q.type==='tf';
+      const btnC=document.getElementById('btn-correct');
+      const btnI=document.getElementById('btn-incorrect');
+      const sjp=document.getElementById('self-judge-prompt');
+      if(isTF){
+        sjp.textContent='What do you think — True or False?';
+        btnC.className='judge-btn tf-true';
+        btnC.innerHTML=`<span class="judge-btn-icon"><svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="12" fill="rgba(255,255,255,.22)"/><path d="M7 14L12 19L21 9" stroke="white" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span> True`;
+        btnI.className='judge-btn tf-false';
+        btnI.innerHTML=`<span class="judge-btn-icon"><svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="12" fill="rgba(255,255,255,.22)"/><path d="M9 9L19 19M19 9L9 19" stroke="white" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg></span> False`;
+      }else{
+        sjp.textContent='Think of your answer, then judge yourself:';
+        btnC.className='judge-btn correct';
+        btnC.innerHTML=`<span class="judge-btn-icon"><svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="12" fill="rgba(255,255,255,.22)"/><path d="M7 14L12 19L21 9" stroke="white" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span> I Got It Right`;
+        btnI.className='judge-btn incorrect';
+        btnI.innerHTML=`<span class="judge-btn-icon"><svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="12" fill="rgba(255,255,255,.22)"/><path d="M9 9L19 19M19 9L9 19" stroke="white" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg></span> I Got It Wrong`;
+      }
+      state.answered=false;
+      document.getElementById('next-btn').classList.remove('show');
+      const ap=document.getElementById('answer-panel');
+      ap.classList.remove('show','tf-correct','tf-wrong');ap.style.display='none';
+      document.getElementById('tf-result-tag-wrap').innerHTML='';
+      const fb=document.getElementById('card-feedback');fb.className='quiz-card-feedback';fb.style.opacity='0';
+      const jr=document.getElementById('judge-row');jr.style.opacity='1';jr.style.pointerEvents='all';
+      gsap.set('#btn-correct,#btn-incorrect',{scale:1,opacity:1});
+      gsap.from('#btn-correct,#btn-incorrect',{y:22,opacity:0,scale:.88,stagger:.06,duration:.4,ease:'back.out(1.7)',delay:.1});
+    },
+
+    judge(userAnswer){
+      if(state.answered)return;state.answered=true;
+      const q=state.data[state.currentQ];
+      const isTF=q.type==='tf';
+      const isCorrect=isTF?(userAnswer===q.correct):userAnswer;
+      state.history.push({q:q.q,type:q.type,correct:isCorrect,answer:q.answer});
+      const jr=document.getElementById('judge-row');
+      gsap.to(jr,{opacity:.5,duration:.2});jr.style.pointerEvents='none';
+      if(isCorrect){
+        state.score++;
+        const pill=document.getElementById('score-pill');pill.textContent=state.score+' pts';
+        pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump');
+        const fb=document.getElementById('card-feedback');fb.className='quiz-card-feedback correct-glow';gsap.to(fb,{opacity:1,duration:.3});
+      }else{
+        const fb=document.getElementById('card-feedback');fb.className='quiz-card-feedback wrong-glow';gsap.to(fb,{opacity:1,duration:.3});
+      }
+      state._lastCorrect=isCorrect;state._lastIsTF=isTF;state._userAnswer=userAnswer;
+      if(isTF){
+        showTFInstantFeedback(isCorrect,q.correct,userAnswer===true,()=>{
+          flashScreen(isCorrect?'correct':'wrong');
+          if(isCorrect){Audio.play('correct');correctBurstRing();Confetti.burst(80);popPoint(true);spawnCelebrateItems();}
+          else{Audio.play('wrong');shakeScreen();popPoint(false);}
+          Scenes.quiz.showAnswer(q);
+        });
+      }else{
+        if(isCorrect){
+          Audio.play('correct');flashScreen('correct');correctBurstRing();
+          Confetti.burst(80);popPoint(true);spawnCelebrateItems();
+        }else{
+          Audio.play('wrong');flashScreen('wrong');shakeScreen();popPoint(false);
+        }
+        setTimeout(()=>Scenes.quiz.showAnswer(q),isCorrect?400:680);
+      }
+    },
+
+    showAnswer(q){
+      const ap=document.getElementById('answer-panel');
+      const tagWrap=document.getElementById('tf-result-tag-wrap');
+      tagWrap.innerHTML='';
+      if(state._lastIsTF){
+        ap.classList.add(state._lastCorrect?'tf-correct':'tf-wrong');
+        const tag=document.createElement('div');
+        tag.className='tf-result-tag '+(state._lastCorrect?'right':'wrong');
+        tag.textContent=state._lastCorrect?'Correct! The statement is '+(q.correct?'True!':'False!'):'Incorrect! The statement is '+(q.correct?'True!':'False!');
+        tagWrap.appendChild(tag);
+      }
+      document.getElementById('answer-text').textContent=q.answer;
+      document.getElementById('answer-fact').textContent=q.fact;
+      ap.style.display='block';ap.classList.add('show');
+      gsap.from(ap,{y:16,opacity:0,scale:.95,duration:.42,ease:'back.out(1.5)'});
+      const nb=document.getElementById('next-btn');const tot=state.data.length;
+      nb.textContent=state.currentQ>=tot-1?'See Results ☘':'Next Question';
+      nb.classList.add('show');
+      gsap.from(nb,{y:16,opacity:0,scale:.82,duration:.42,ease:'back.out(1.8)',delay:.15});
+    },
+
+    nextQ(){
+      state.currentQ++;
+      if(state.currentQ>=state.data.length){SM.go('result');return;}
+      const qc=document.getElementById('quiz-card');
+      gsap.timeline()
+        .to(qc,{x:-50,opacity:.2,scale:.96,duration:.22,ease:'power2.in'})
+        .call(()=>Scenes.quiz.renderQ())
+        .set(qc,{x:50,opacity:.2,scale:.96})
+        .to(qc,{x:0,opacity:1,scale:1,duration:.32,ease:'power3.out'});
+    }
+  },
+
+  result:{
+    setup(){
+      const {score,data,mode,history}=state;
+      const tot=data.length;const pct=score/tot;
+      document.getElementById('result-num-label').textContent=`out of ${tot} correct`;
+      document.getElementById('result-badge').innerHTML=this.badge(pct);
+      const {title,msg}=this.tier(pct,mode);
+      document.getElementById('result-title').textContent=title;
+      document.getElementById('result-msg').textContent=msg;
+      this.buildStars(pct);
+      const numEl=document.getElementById('result-num');numEl.textContent='0';
+      const obj={v:0};
+      gsap.to(obj,{v:score,duration:1.2,ease:'power2.out',delay:.45,onUpdate(){numEl.textContent=Math.round(obj.v);}});
+      this.buildHistory(history,mode);
+      gsap.from('#result-card',{scale:.84,opacity:0,y:32,duration:.58,ease:'back.out(1.7)',delay:.1});
+      if(pct>=.5)setTimeout(()=>{Confetti.burst(110);Audio.play('fanfare');},520);
+      on('result',document.getElementById('btn-again'),'click',()=>SM.go('quiz',state.mode));
+      on('result',document.getElementById('btn-home'),'click',()=>SM.go('home'));
+    },
+
+    buildHistory(history,mode){
+      const wrap=document.getElementById('result-history-wrap');
+      if(!history||history.length===0){wrap.innerHTML='';return;}
+      const correctCount=history.filter(h=>h.correct).length;
+      const label=mode==='riddles'?'Riddle':'Question';
+      let html=`<div class="result-history"><div class="result-history-header"><div class="rh-label">Your Answers</div><div class="rh-tally"><span class="rh-tally-pill correct">✓ ${correctCount}</span><span class="rh-tally-pill wrong">✗ ${history.length-correctCount}</span></div></div>`;
+      history.forEach((h,i)=>{
+        const shortQ=h.q.replace(/\n/g,' ').slice(0,50)+(h.q.length>50?'…':'');
+        const shortA=h.answer.slice(0,38)+(h.answer.length>38?'…':'');
+        html+=`<div class="result-history-row ${h.correct?'row-correct':'row-wrong'}"><div class="rh-icon ${h.correct?'ic':'iw'}">${h.correct?'✓':'✗'}</div><div class="rh-body"><div class="rh-qnum">${label} ${i+1}${h.type==='tf'?' · T/F':''}</div><div class="rh-qtxt">${shortQ}</div><div class="rh-answer ${h.correct?'ac':'aw'}">Answer: <span>${shortA}</span></div></div></div>`;
+      });
+      html+=`</div>`;
+      wrap.innerHTML=html;
+    },
+
+    badge(pct){
+      if(pct===1)return`<svg viewBox="0 0 100 100" width="90" height="90" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="tg1" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffe566"/><stop offset="100%" stop-color="#9c6f00"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="rgba(255,248,210,.35)" stroke="#f5c518" stroke-width="2"/><path d="M26 20Q20 20 20 34Q20 50 36 56L36 68L64 68L64 56Q80 50 80 34Q80 20 74 20Z" fill="url(#tg1)"/><path d="M28 22Q22 22 22 34Q22 49 38 54L36 68L64 68L62 54Q78 49 78 34Q78 22 72 22Z" fill="#ffe566"/><rect x="36" y="68" width="28" height="8" rx="4" fill="#9c6f00"/><rect x="30" y="76" width="40" height="7" rx="3.5" fill="#f5c518"/><path d="M40 42L46 48L60 34" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      if(pct>=.7)return`<svg viewBox="0 0 100 100" width="90" height="90" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="tg2" cx="42%" cy="36%" r="60%"><stop offset="0%" stop-color="#ffe566"/><stop offset="100%" stop-color="#9c6f00"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="rgba(255,248,210,.35)" stroke="#f5c518" stroke-width="2"/><polygon points="50,16 55.8,34.2 75,34.2 60,44.8 65.8,63 50,52.4 34.2,63 40,44.8 25,34.2 44.2,34.2" fill="url(#tg2)"/><polygon points="50,22 54.4,36 67,36 56.8,43.8 60.4,57.2 50,50 39.6,57.2 43.2,43.8 33,36 45.6,36" fill="#ffe566"/></svg>`;
+      if(pct>=.5)return`<svg viewBox="0 0 100 100" width="90" height="90" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="46" fill="rgba(220,248,230,.35)" stroke="#4ecb71" stroke-width="2"/><ellipse cx="50" cy="32" rx="18" ry="18" fill="#1e8c3a"/><ellipse cx="34" cy="50" rx="18" ry="18" fill="#1e8c3a"/><ellipse cx="66" cy="50" rx="18" ry="18" fill="#1e8c3a"/><circle cx="50" cy="47" r="13" fill="#4ecb71"/><rect x="46" y="60" width="8" height="24" rx="4" fill="#1e8c3a"/></svg>`;
+      return`<svg viewBox="0 0 100 100" width="90" height="90" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="46" fill="rgba(255,248,230,.3)" stroke="rgba(245,197,24,.5)" stroke-width="2"/><path d="M12 78Q12 22 50 22Q88 22 88 78" stroke="#ff6060" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M24 78Q24 38 50 38Q76 38 76 78" stroke="#f5c518" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="12" cy="80" r="7" fill="#f5c518" stroke="#c8960a" stroke-width="2"/><circle cx="88" cy="80" r="7" fill="#f5c518" stroke="#c8960a" stroke-width="2"/></svg>`;
+    },
+
+    buildStars(pct){
+      const cont=document.getElementById('result-stars');const tot=5;
+      const lit=Math.round(pct*tot);cont.innerHTML='';
+      for(let i=0;i<tot;i++){
+        const s=document.createElement('span');s.className='r-star';
+        s.innerHTML=`<svg viewBox="0 0 30 30" width="26" height="26" xmlns="http://www.w3.org/2000/svg"><polygon points="15,3 18.1,10.6 26,10.6 20,15.2 22.1,23 15,18.3 7.9,23 10,15.2 4,10.6 11.9,10.6" fill="${i<lit?'#f5c518':'rgba(0,0,0,.1)'}" stroke="${i<lit?'#c8960a':'rgba(0,0,0,.08)'}" stroke-width="1"/></svg>`;
+        cont.appendChild(s);
+      }
+    },
+
+    tier(pct,mode){
+      const lbl=mode==='questions'?'questions':'riddles';
+      if(pct===1)return{title:"Perfect! You're Irish Royalty! 👑",msg:`Every ${lbl} nailed! The luck of the Irish is truly with you. Sláinte!`};
+      if(pct>=.7)return{title:"Brilliant — Lucky Charm! 🍀",msg:`Outstanding! You clearly know your Irish ${lbl}. Well done!`};
+      if(pct>=.5)return{title:"Well done, Leprechaun! 🎩",msg:`Great score! You're on your way to finding that pot of gold!`};
+      if(pct>=.3)return{title:"Keep searching for the gold!",msg:`Not bad! A bit more study and you'll be an Irish expert.`};
+      return{title:"Try again, scholar! 📚",msg:`Even leprechauns had to learn! Give it another go.`};
+    }
+  },
+
+  /* INFO SCENES */
+  patrick:{
+    setup(){
+      const logo=document.getElementById('logo-corner');logo.classList.add('logo-hide');
+      on('patrick',document.getElementById('back-patrick'),'click',()=>{logo.classList.remove('logo-hide');SM.go('home');});
+      on('patrick',document.getElementById('next-patrick'),'click',()=>{logo.classList.remove('logo-hide');SM.go('green');});
+      enhanceGalleryCells('pat-grid');
+      gsap.from('#scene-patrick .fs-hl',{y:-22,opacity:0,duration:.38,ease:'power3.out',delay:.04});
+      gsap.from('#pat-grid .fc-cell',{y:32,opacity:0,scale:.9,stagger:.06,duration:.45,ease:'back.out(1.6)',delay:.12});
+      gsap.from('#scene-patrick .fs-stats .fs-si',{y:16,opacity:0,stagger:.06,duration:.32,ease:'back.out(1.5)',delay:.5});
+    }
+  },
+
+  green:{
+    setup(){
+      const logo=document.getElementById('logo-corner');logo.classList.add('logo-hide');
+      on('green',document.getElementById('back-green'),'click',()=>{logo.classList.remove('logo-hide');SM.go('home');});
+      on('green',document.getElementById('next-green'),'click',()=>{logo.classList.remove('logo-hide');SM.go('leprechaun');});
+      enhanceGalleryCells('grn-grid');
+      gsap.from('#scene-green .fs-hl',{y:-22,opacity:0,duration:.38,ease:'power3.out',delay:.04});
+      gsap.from('#grn-grid .fc-cell',{y:32,opacity:0,scale:.9,stagger:.07,duration:.45,ease:'back.out(1.6)',delay:.12});
+      gsap.from('#scene-green .fs-stats .fs-si',{y:16,opacity:0,stagger:.06,duration:.32,ease:'back.out(1.5)',delay:.48});
+    }
+  },
+
+  leprechaun:{
+    setup(){
+      const logo=document.getElementById('logo-corner');logo.classList.add('logo-hide');
+      on('leprechaun',document.getElementById('back-lep'),'click',()=>{logo.classList.remove('logo-hide');SM.go('home');});
+      on('leprechaun',document.getElementById('next-lep'),'click',()=>{logo.classList.remove('logo-hide');SM.go('twister');});
+      enhanceGalleryCells('lep-grid');
+      gsap.from('#scene-leprechaun .fs-hl',{y:-22,opacity:0,duration:.38,ease:'power3.out',delay:.04});
+      gsap.from('#lep-grid .fc-cell',{y:32,opacity:0,scale:.9,stagger:.07,duration:.45,ease:'back.out(1.7)',delay:.12});
+      gsap.from('#scene-leprechaun .fs-stats .fs-si',{y:16,opacity:0,stagger:.06,duration:.32,ease:'back.out(1.5)',delay:.5});
+    }
+  },
+
+  twister:{
+    setup(){
+      const logo=document.getElementById('logo-corner');logo.classList.add('logo-hide');
+      on('twister',document.getElementById('back-twist'),'click',()=>{logo.classList.remove('logo-hide');SM.go('home');});
+      on('twister',document.getElementById('next-twist'),'click',()=>{logo.classList.remove('logo-hide');SM.go('quiz','questions');});
+      gsap.from('.fs-tw-rainbow',{scaleX:0,opacity:0,duration:.48,ease:'power3.out',delay:.06});
+      gsap.from('#tw-txt',{scale:.62,opacity:0,duration:.78,ease:'back.out(2.4)',delay:.2});
+      gsap.from('#tw-wds .fs-tw-w',{y:28,opacity:0,scale:.72,stagger:.055,duration:.4,ease:'back.out(1.9)',delay:.52});
+      gsap.from('.fs-tw-ib',{y:20,opacity:0,stagger:.09,duration:.4,ease:'back.out(1.5)',delay:.22});
+    }
+  }
+};
+
+/* ── INIT ── */
+(function init(){
+  gsap.set('#scene-home',{opacity:0});
+  setTimeout(()=>{gsap.to('#scene-home',{opacity:1,duration:.4});Scenes.home.setup();},100);
+
+  // Gold dust
+  const dust=document.getElementById('gold-dust');
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');p.className='gd-particle';
+    const sz=Math.random()*4+2,dur=Math.random()*14+16,del=-(Math.random()*16),dx=(Math.random()-.5)*90;
+    p.style.cssText=`left:${Math.random()*100}%;bottom:${Math.random()*20}%;width:${sz}px;height:${sz}px;--gd-dur:${dur}s;--gd-del:${del}s;--gd-dx:${dx}px;opacity:0;`;
+    dust.appendChild(p);
+  }
+})();
+
+/* ── FULLSCREEN — robust implementation ── */
+(function(){
+  const btn=document.getElementById('btn-fullscreen');
+  const iconExp=document.getElementById('fs-icon-expand');
+  const iconCom=document.getElementById('fs-icon-compress');
+
+  function isFullscreen(){
+    return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement);
+  }
+
+  function updateIcon(){
+    const fs=isFullscreen();
+    iconExp.style.display=fs?'none':'flex';
+    iconCom.style.display=fs?'flex':'none';
+    btn.title=fs?'Exit Fullscreen (F)':'Enter Fullscreen (F)';
+  }
+
+  function toggleFullscreen(){
+    if(!isFullscreen()){
+      const el=document.documentElement;
+      const req=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+      if(req)req.call(el).catch(()=>{});
+    }else{
+      const exit=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen||document.msExitFullscreen;
+      if(exit)exit.call(document).catch(()=>{});
+    }
+  }
+
+  btn.addEventListener('click',toggleFullscreen);
+  ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
+    document.addEventListener(ev,updateIcon);
+  });
+  document.addEventListener('keydown',e=>{
+    if((e.key==='f'||e.key==='F')&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))toggleFullscreen();
+  });
+
+  updateIcon(); // initial state
+})();
+
+/* ── IMAGE LOADING ── */
+document.querySelectorAll('.fc-cell img').forEach(img=>{
+  const cell=img.closest('.fc-cell');
+  if(cell&&!img.complete){
+    cell.classList.add('loading');
+    img.addEventListener('load',()=>cell.classList.remove('loading'));
+    img.addEventListener('error',()=>cell.classList.remove('loading'));
+  }
+});
+</script>
+
+<!-- FULLSCREEN BUTTON -->
+<button id="btn-fullscreen" title="Enter Fullscreen (F)" aria-label="Toggle fullscreen">
+  <svg id="fs-icon-expand" viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+    <polyline points="3,8 3,3 8,3"/><polyline points="14,3 19,3 19,8"/>
+    <polyline points="19,14 19,19 14,19"/><polyline points="8,19 3,19 3,14"/>
+  </svg>
+  <svg id="fs-icon-compress" viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" style="display:none">
+    <polyline points="8,3 8,8 3,8"/><polyline points="14,3 14,8 19,8"/>
+    <polyline points="3,14 8,14 8,19"/><polyline points="19,14 14,14 14,19"/>
+  </svg>
+</button>
+</body>
+</html>
